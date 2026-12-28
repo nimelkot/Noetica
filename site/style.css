@@ -685,35 +685,140 @@ input {
   color: #70647b;
 }
 #tree {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  flex-direction: column;
-  padding: 12px 8%;
-}
-#tree div {
-  position: relative;
-  padding: 7px 0 0 19px;
-  margin-left: 14px;
-  border-left: 1px solid #887a90;
+  container-type: inline-size;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 92%;
-  font-size: 13px;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0;
+  gap: 37px;
 }
-#tree div:before {
-  position: absolute;
-  left: 0;
+#tree strong {
+  position: relative;
+  padding-inline: 20px;
+}
+#tree strong:after {
   content: "";
-  height: 1px;
-  width: 14px;
-  background: #887a90;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  height: 19px;
+  border-left: 2px solid #675479;
 }
-#tree button {
-  background: #e3efff;
+.branches {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  width: 96%;
+  max-width: calc(var(--count) * 174px);
 }
+.branch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  animation: appear 0.25s ease-out;
+}
+.branch:before {
+  content: "";
+  position: absolute;
+  inset: -18px 0 100%;
+  border-top: 2px solid #675479;
+}
+.branch:first-child:before {
+  left: 50%;
+  border-left: 2px solid #675479;
+  border-radius: 10px 0 0 0;
+}
+.branch:last-child:before {
+  right: calc(50% - 2px);
+  border-right: 2px solid #675479;
+  border-radius: 0 10px 0 0;
+}
+.branch:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  height: 100%;
+  border-left: 2px solid #675479;
+}
+.branch:is(:first-child, :last-child):after {
+  top: 0;
+  height: 85%;
+}
+.branch > * {
+  position: relative;
+  z-index: 1;
+}
+.branch b {
+  background: #d4e7ff;
+  border: 1px solid #524264;
+  border-radius: 22px;
+  font-size: 13px;
+  padding: 6px min(4cqw, 16px);
+}
+.branch span {
+  background: #fff9f5;
+  color: #635376;
+  padding: 1px 5px;
+  font: 12px monospace;
+}
+#tree .branch button {
+  background: #fff;
+  white-space: nowrap;
+  box-shadow: 0 2px #d8cbd5;
+}
+#tree .branch button:hover {
+  background: #ffe2b7;
+}
+.branch.muted b,
+.branch.muted button {
+  filter: grayscale(0.8);
+  color: #615b68;
+  border-color: #99889f;
+}
+#coverage {
+  color: #63576d;
+  font-size: 14px;
+}
+#field,
+#tree {
+  min-height: 244px;
+}
+#field .focus {
+  outline: 4px solid #ffa66132;
+}
+@container (max-width:420px) {
+  #tree .branch button,
+  .branch b,
+  .branch span {
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+  .branch span {
+    padding: 1px 2px;
+  }
+  .branch b {
+    padding-inline: 8px;
+  }
+}
+@container (max-width:330px) {
+  #tree .branch button,
+  .branch b,
+  .branch span {
+    font-size: 10px;
+    padding-inline: 2px;
+  }
+  .branch b {
+    padding-inline: 5px;
+  }
+  .branches {
+    width: 100%;
+  }
+}
+
 #finding button {
   color: #5b3597;
   text-decoration: underline;
@@ -959,12 +1064,7 @@ details[open] summary:after {
     font-size: 11px;
     padding: 5px;
   }
-  #tree {
-    padding: 10px;
-  }
-  #tree div {
-    padding-left: 15px;
-  }
+
   .stamp {
     width: 65px;
   }

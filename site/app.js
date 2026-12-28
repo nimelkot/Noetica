@@ -115,33 +115,14 @@ document
 const prompts = [...document.querySelectorAll(".questions button")];
 const examples = [
   {
-    label: "West edition",
-    facts: [["release date", "May 21", 2]],
-    more: [],
     read: "The release table gives an exact answer [3]. A schema lookup avoids distraction from the cover proof.",
     note: "West appears in the release table [3] and the cover proof [4]. Only the table gives the date.",
   },
   {
-    label: "Map",
-    facts: [],
-    more: [
-      ["review", "May 21", 1],
-      ["blocked by", "Legend fix", 4],
-      ["issue", "Missing symbol", 6],
-    ],
     read: "The expanded schema can now represent this dependency.",
     note: "The editor puts approval on hold [5]. Chat identifies a missing symbol [7], and the review ticket calls for a correction [2]. A delay is possible, not confirmed.",
   },
   {
-    label: "Trail guide",
-    facts: [
-      ["West release", "May 21", 2],
-      ["East release", "May 28", 2],
-    ],
-    more: [
-      ["target", "May 14", 0],
-      ["review", "May 21", 1],
-    ],
     read: "The schema separates the two editions.",
     note: "The plan records a target [1], the ticket records a review [2], and the table lists two release dates [3]. Each date has a different scope.",
   },
@@ -152,35 +133,67 @@ const evidence = items
   .slice(0, 7)
   .map(([source, text, locator]) => ({ source, text, locator }));
 function schemaView() {
-  const x = examples[selected],
-    expanded = $("#extend").checked;
-  const facts = expanded ? [...x.facts, ...x.more] : x.facts;
-  const t = $("#tree");
-  t.replaceChildren();
-  const root = document.createElement("strong");
-  root.textContent = x.label;
-  t.append(root);
-  if (!facts.length) {
-    const hint = document.createElement("div");
-    hint.textContent = "No blocker relation defined";
-    t.append(hint);
-  }
-  for (const [relation, value, n] of facts) {
-    const line = document.createElement("div"),
-      r = document.createElement("span");
-    r.textContent = relation;
-    line.append(r, source(n, value + " [" + (n + 1) + "]"));
-    t.append(line);
-  }
-  $("#formal").textContent = !facts.length
-    ? "The base schema only models release dates by edition. Add the missing relations to query review blockers."
-    : x.read +
-      (selected === 2
-        ? expanded
-          ? " Planning and review dates are also modeled."
-          : " Target and review dates are outside this schema."
-        : "");
+  const expanded = $("#extend").checked,
+    blocker = selected === 1,
+    mapMode = blocker && expanded;
+  const columns = mapMode
+    ? [
+        ["Map review", "scheduled", "May 21", 1],
+        ["Approval", "requires", "Legend fix", 4],
+        ["Legend", "missing", "Symbol", 6],
+      ]
+    : [
+        ["West", "release", "May 21", 2],
+        ["East", "release", "May 28", 2],
+      ];
+  if (expanded && !blocker)
+    columns.push(
+      ["Plan", "target", "May 14", 0],
+      ["Review", "scheduled", "May 21", 1],
+    );
+  const tree = $("#tree"),
+    root = document.createElement("strong");
+  root.textContent = mapMode ? "Map approval" : "Trail guide";
+  tree.replaceChildren(root);
+  const branches = document.createElement("div");
+  branches.className = "branches";
+  branches.style.setProperty("--count", columns.length);
+  tree.append(branches);
+  columns.forEach(([entity, relation, value, n], i) => {
+    const branch = document.createElement("div");
+    branch.className = "branch";
+    if ((selected === 0 && i > 0) || (blocker && !expanded))
+      branch.classList.add("muted");
+    const title = document.createElement("b"),
+      verb = document.createElement("span");
+    title.textContent = entity;
+    verb.textContent = relation;
+    const target = source(n, value + " [" + (n + 1) + "]");
+    target.title = items[n][2];
+    branch.append(title, verb, target);
+    branches.append(branch);
+  });
+  $("#coverage").textContent =
+    blocker && !expanded
+      ? "Missing relation · review blocker"
+      : selected === 0
+        ? "Direct match · West release"
+        : mapMode
+          ? "Review dependencies · 3 records"
+          : expanded
+            ? "4 date relationships"
+            : "2 release relationships";
+  $("#formal").textContent =
+    blocker && !expanded
+      ? "The schema tracks releases by edition. Add the missing relations to see what could hold up approval."
+      : examples[selected].read +
+        (selected === 2
+          ? expanded
+            ? " Planning and review dates are also modeled."
+            : " Target and review dates are outside this schema."
+          : "");
 }
+
 function plot(rows) {
   const area = $("#field");
   area.replaceChildren();
@@ -189,13 +202,13 @@ function plot(rows) {
   svg.setAttribute("preserveAspectRatio", "none");
   svg.setAttribute("aria-hidden", "true");
   const pos = [
-    [210, 112],
-    [94, 61],
-    [321, 53],
-    [320, 162],
-    [92, 167],
-    [206, 26],
-    [206, 197],
+    [210, 109],
+    [86, 62],
+    [334, 62],
+    [334, 156],
+    [86, 156],
+    [210, 29],
+    [210, 189],
   ];
   rows.forEach((r, i) => {
     const [x, y] = pos[i],
@@ -214,7 +227,7 @@ function plot(rows) {
     area.append(b);
     if (i && r.score) {
       const edge = document.createElementNS(svg.namespaceURI, "path");
-      edge.setAttribute("d", "M210 112 Q" + x + " 110 " + x + " " + y);
+      edge.setAttribute("d", "M210 109 Q" + x + " 110 " + x + " " + y);
       edge.setAttribute("fill", "none");
       edge.setAttribute("stroke", "#7250b4");
       edge.setAttribute("stroke-width", 1 + (2 * r.score) / rows[0].score);
