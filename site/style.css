@@ -142,16 +142,9 @@ h1 {
     1px 3px 3px #46243819,
     3px 12px 22px #4a37311a;
   border: 1px solid #211b3126;
-  transition: 0.2s;
   rotate: var(--a);
 }
-.clip:hover,
-.clip:focus-visible {
-  scale: 1.07;
-  rotate: 0deg;
-  text-decoration: none;
-  z-index: 3;
-}
+
 .clip strong {
   font-size: 1.22em;
   letter-spacing: -0.055em;
@@ -300,8 +293,7 @@ blockquote {
   display: none;
 }
 .panel,
-article,
-dialog {
+article {
   padding: 26px;
   border: 1.5px solid;
   border-radius: 18px;
@@ -369,24 +361,6 @@ sub {
 footer {
   border-top: 1px solid #382f3835;
 }
-dialog {
-  width: min(470px, 91vw);
-  color: inherit;
-}
-dialog::backdrop {
-  background: #241d3866;
-  backdrop-filter: blur(5px);
-}
-dialog h2 {
-  font-size: 38px;
-}
-.close {
-  float: right;
-  font-size: 27px;
-}
-#next {
-  margin-top: 21px;
-}
 #status {
   font-weight: 600;
 }
@@ -427,16 +401,8 @@ h1 {
 }
 .clip {
   width: clamp(164px, 15.5vw, 235px);
-  transition:
-    scale 0.2s,
-    rotate 0.2s,
-    translate 0.2s;
 }
-.clip:hover,
-.clip:focus-visible {
-  translate: 0 -6px;
-  text-decoration: none;
-}
+
 .paper {
   top: 9%;
   left: 8%;
@@ -544,14 +510,6 @@ h1 {
   width: 109px;
   margin: 20px 0 -6px;
   rotate: -8deg;
-}
-#refs {
-  margin: 16px 0;
-  font-size: 14px;
-}
-#refs button {
-  display: block;
-  text-align: left;
 }
 .intro p {
   max-width: min(42vw, 460px);
@@ -1012,10 +970,7 @@ details[open] summary:after {
     padding: 14px;
     rotate: calc(var(--a) * 0.55);
   }
-  .clip:hover,
-  .clip:focus-visible {
-    scale: 1.025;
-  }
+
   .clip small {
     font-size: 11px;
   }
@@ -1246,8 +1201,7 @@ pre code {
     background: #ece1ff;
   }
   .panel,
-  article,
-  dialog {
+  article {
     background: #24202e;
     border-color: #524862;
     box-shadow: 3px 4px #100b17;
@@ -1277,5 +1231,228 @@ pre code {
   }
   pre {
     background: #17131f;
+  }
+}
+
+.copy-slot {
+  position: relative;
+  display: flow-root;
+}
+.clip:hover,
+.clip:focus-visible,
+.clip[aria-expanded="true"] {
+  outline: 2px solid light-dark(#714cb9, #dec4ff);
+  outline-offset: 5px;
+  text-decoration: none;
+}
+.clip[aria-expanded="true"] {
+  outline-width: 3px;
+}
+.clip .caption {
+  font:
+    12px/1.35 "Segoe UI",
+    sans-serif;
+  letter-spacing: 0;
+}
+.clip.table span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.clip.table span b {
+  font-weight: 600;
+}
+.clip.table span:first-of-type {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.clip.ticket {
+  gap: 8px;
+}
+.clip.ticket .caption {
+  background: none;
+  padding: 0;
+}
+.clip.paper {
+  gap: 8px;
+}
+.intro {
+  position: relative;
+}
+.intro.reading .welcome {
+  visibility: hidden;
+}
+#reader[hidden] {
+  display: none;
+}
+#reader {
+  font:
+    15px/1.42 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: inherit;
+  text-align: left;
+  letter-spacing: normal;
+  outline: none;
+  scroll-margin: 85px 0 20px;
+  min-width: 0;
+}
+.intro #reader {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(46vw, 490px);
+}
+#reader #topic {
+  margin: 5px 0 10px;
+  font-size: clamp(24px, 2.35vw, 32px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+#reader #context {
+  font: 600 11px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: light-dark(#69409d, #d4baff);
+}
+#reader .close {
+  float: right;
+  border-radius: 50%;
+  border: 1px solid light-dark(#ab9aba, #88789a);
+  width: 30px;
+  height: 30px;
+  font-size: 20px;
+  line-height: 1;
+}
+#reader .close:hover {
+  background: light-dark(#eee5ff, #50455e);
+  text-decoration: none;
+}
+#reader .locator {
+  font-size: 13px;
+  color: light-dark(#63566d, #d2c8de);
+  font-weight: 600;
+}
+#reader p {
+  font-size: 15px;
+  letter-spacing: normal;
+  line-height: 1.42;
+  margin: 10px 0;
+  max-width: none;
+}
+#reader p:first-of-type {
+  border-left: 3px solid #a182db;
+  padding-left: 11px;
+}
+#reader .milestone {
+  display: grid;
+  grid-template-columns: 67px 1fr;
+  gap: 6px;
+  border-top: 1px solid #9587995c;
+  padding: 9px 0;
+}
+#reader .milestone b {
+  white-space: nowrap;
+}
+#reader #refs {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+  margin: 9px 0 0;
+  font-size: 13px;
+}
+#reader #refs button,
+#reader .milestone button {
+  display: inline-block;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: light-dark(#5a318c, #dac1ff);
+  padding: 1px 2px;
+}
+.comparison #reader,
+.hero > #reader {
+  border-top: 1px solid #9287a08c;
+  margin: 16px 0 0;
+  padding: 15px 0 0;
+}
+.hero > #reader {
+  flex-basis: 94%;
+  margin: 4px 0 14px;
+  padding: 16px 10px;
+  border-bottom: 1px solid #9287a08c;
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  .intro #reader {
+    width: 47vw;
+  }
+  #reader,
+  #reader p {
+    font-size: 14px;
+  }
+  #reader .milestone {
+    grid-template-columns: 54px 1fr;
+    padding: 6px 0;
+  }
+  .clip .caption {
+    font-size: 11px;
+  }
+}
+@media (max-width: 700px) {
+  .clip .caption {
+    font-size: 11px;
+  }
+  .clip.table span {
+    font-size: 12px;
+  }
+  .clip.table span:first-of-type {
+    font-size: 10px;
+  }
+  .clip.table small {
+    font-size: 13px;
+  }
+  .clip.ticket strong {
+    font-size: 15px;
+  }
+  .hero > #reader {
+    background: light-dark(#fff9ed, #211a2b);
+  }
+}
+
+.hero:has(.reading) .thread g {
+  visibility: hidden;
+}
+.intro #reader {
+  isolation: isolate;
+}
+.intro #reader::before {
+  content: "";
+  position: absolute;
+  inset: -3px -12px -10px;
+  z-index: -1;
+  border-radius: 12px;
+  background: light-dark(#fcf9f1, #251e30);
+  box-shadow: 0 0 16px 6px light-dark(#fcf9f1, #251e30);
+}
+#reader .cited {
+  white-space: nowrap;
+}
+.clip.ticket small {
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.clip.ticket span:not(.caption) {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .hero {
+    row-gap: 25px;
+  }
+  .clip.ticket span:not(.caption) {
+    font-size: 12px;
   }
 }

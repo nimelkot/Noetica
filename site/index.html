@@ -7,8 +7,8 @@
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/theme.css" />
     <script src="/theme.js"></script>
-    <link rel="stylesheet" href="/style.css?v=theme2" />
-    <script src="/app.js?v=theme2" defer></script>
+    <link rel="stylesheet" href="/style.css?v=records2" />
+    <script src="/app.js?v=records2" defer></script>
   </head>
   <body>
     <header>
@@ -67,57 +67,61 @@
             src="/scout.svg?v=2"
             alt="Scout, a cat examining the evidence"
           />
-          <h1>Noetica</h1>
-          <p>
-            A context layer for your AI agent.<br />Connect evidence across your
-            tools and trace answers back to their sources.
-          </p>
-          <div class="actions">
-            <a class="btn" href="#connect">Connect MCP</a
-            ><a class="btn ghost" href="#compare">Compare approaches</a>
+          <div class="copy-slot">
+            <div class="welcome">
+              <h1>Noetica</h1>
+              <p>
+                A context layer for your AI agent.<br />Connect evidence across
+                your tools and trace answers back to their sources.
+              </p>
+              <div class="actions">
+                <a class="btn" href="#connect">Connect MCP</a
+                ><a class="btn ghost" href="#compare">Compare approaches</a>
+              </div>
+            </div>
           </div>
         </div>
         <button class="clip paper" data-item="0">
-          <i></i><small>CONFLUENCE</small><strong>Trail guide</strong
+          <i></i><small>CONFLUENCE</small><strong>Trail guide plan</strong
           ><span>Target &nbsp; <mark>May 14</mark></span
-          ><u></u><u></u>
+          ><span class="caption">Both editions · Draft v1</span>
         </button>
         <button class="clip ticket" data-item="1">
-          <small>JIRA &nbsp; / &nbsp; MAP–42</small><strong>Map review</strong
-          ><span>Moved to May 21</span>
+          <small>JIRA · MAP–42</small><strong>Map review</strong
+          ><span>Set for May 21</span
+          ><span class="caption">Legend fix required</span>
         </button>
         <button class="clip table" data-item="2">
-          <small>Snowflake</small><span>edition │ release</span
-          ><span>West &nbsp; &nbsp;│ 05–21</span
-          ><span>East &nbsp; &nbsp;│ 05–28</span>
+          <small>Snowflake</small><span>Edition <b>Scheduled</b></span
+          ><span>West <b>May 21</b></span
+          ><span>East <b>May 28</b></span>
         </button>
         <button class="clip photo" data-item="3">
           <img src="/trail.svg" alt="Illustrated mountain lake" /><em
-            >West · cover proof</em
+            >West · cover approved</em
           >
         </button>
         <button class="clip mail" data-item="4">
-          <img src="/post.svg" alt="" /><strong>Editor’s email</strong>
+          <img src="/post.svg" alt="" /><strong>Editor’s hold</strong>
         </button>
         <button class="clip calendar" data-item="5">
-          <small>MAY</small><strong>28</strong><em>East edition</em>
+          <small>MAY</small><strong>28</strong><em>East release</em>
         </button>
         <button class="clip chat" data-item="6">
-          <small>TEAM CHAT</small><span>“The legend still needs a fix.”</span>
+          <small>TEAM CHAT</small><span>“One trail symbol is missing.”</span>
         </button>
         <button class="clip note" data-item="7">
           <i></i><strong>Which date<br />is right?</strong
-          ><em>Read the evidence</em>
+          ><em>7 sample sources</em>
         </button>
       </section>
-      <dialog aria-labelledby="topic">
-        <button class="close" aria-label="Close">×</button
-        ><small>TRAIL GUIDE / SAMPLE FIELD</small>
+      <aside id="reader" aria-labelledby="topic" tabindex="-1" hidden>
+        <button class="close" aria-label="Close details">×</button
+        ><small id="context"></small>
         <h2 id="topic"></h2>
-        <p id="detail"></p>
+        <div id="detail"></div>
         <div id="refs"></div>
-        <button id="next" class="btn"></button>
-      </dialog>
+      </aside>
       <section id="compare">
         <div class="heading">
           <small>INTERACTIVE COMPARISON</small>
@@ -215,7 +219,7 @@
             <summary>Ask across connected tools</summary>
             <p>Try this in your agent after setup.</p>
             <blockquote>
-              Compare the launch date in Jira with the Confluence plan and the
+              Compare the review date in Jira with the Confluence plan and the
               latest Snowflake report. Use Noetica to map the evidence, flag
               disagreements and cite each claim. Open the field.
             </blockquote>

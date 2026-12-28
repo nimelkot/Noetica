@@ -38,89 +38,201 @@ $("#copy").onclick = async () => {
     $("#copy").textContent = "Select and copy manually";
   }
 };
-const items = [
-  [
-    "Original target",
-    "The original target for the trail guide release was May 14. This was a planning date for both editions.",
-    "Confluence · guide plan",
-  ],
-  [
-    "Map review",
-    "The map review moved to May 21. Approval depends on a corrected legend.",
-    "Jira · MAP–42",
-  ],
-  [
-    "Regional releases",
-    "The current release date for West is May 21. The release date for East is May 28.",
-    "Snowflake · release table",
-  ],
-  [
-    "Cover proof",
-    "The West edition cover proof shows the lake at sunset. The design team approved the artwork.",
-    "SharePoint · cover proof",
-  ],
-  [
-    "Editor’s email",
-    "Please hold the map until the legend is corrected. A missing trail symbol could delay approval.",
-    "Email · editor",
-  ],
-  [
-    "East edition",
-    "The East edition release is booked for May 28.",
-    "Calendar · release",
-  ],
-  [
-    "Team chat",
-    "The map legend still needs a fix. One trail symbol is missing.",
-    "Chat · design",
-  ],
-  [
-    "Which date is right?",
-    "The original target was May 14 [1]. The current release table lists May 21 for West and May 28 for East [3]. The calendar confirms the East date [6]. The map review is also May 21 [2]. It doesn’t confirm approval.",
-  ],
+// Each sample record supplies both the passage sent to MCP and its display details.
+const records = [
+  {
+    title: "Original target",
+    source: "Confluence",
+    locator: "Guide plan · v1 · Milestones",
+    text: "The original target for the trail guide was May 14 for both editions. Confirm final dates against the regional release table.",
+    note: "This is the planning baseline. The later schedule lists two separate dates.",
+    links: [2, 5],
+  },
+  {
+    title: "Map review",
+    source: "Jira",
+    locator: "MAP–42 · Cartography · In review",
+    text: "The map review moved to May 21. Before approval, add the missing trail symbol to the legend and send the corrected proof to the editor.",
+    note: "May 21 is a review appointment. The ticket has no approval recorded.",
+    links: [4, 6],
+  },
+  {
+    title: "Regional releases",
+    source: "Snowflake",
+    locator: "PUBLISHING.RELEASES · Scheduled rows",
+    text: "West edition release date — May 21. East edition release date — May 28. Both rows are scheduled. Neither has a publication timestamp.",
+    note: "Use these dates for planning. The table cannot confirm that either edition shipped.",
+    links: [0, 5],
+  },
+  {
+    title: "West cover proof",
+    source: "SharePoint",
+    locator: "Artwork · West · Cover v3",
+    text: "The design team approved the sunset lake illustration for the West edition cover. Approval covers the front artwork only.",
+    note: "The cover and the trail map have separate reviews. The map ticket is still open.",
+    links: [1, 4],
+  },
+  {
+    title: "Editor’s email",
+    source: "Email",
+    locator: "Editorial · Map proof · Hold requested",
+    text: "Please hold the map proof until the legend is corrected. The missing trail symbol could delay approval. Send me the revised page for sign-off.",
+    note: "The editor identifies a dependency but gives no revised publication date.",
+    links: [1, 6],
+  },
+  {
+    title: "East edition",
+    source: "Calendar",
+    locator: "Publishing calendar · East · May 28",
+    text: "The East edition release is booked for May 28. The event covers the East edition only.",
+    note: "This agrees with the East row in the schedule. A calendar booking alone cannot establish publication.",
+    links: [2, 0],
+  },
+  {
+    title: "Design discussion",
+    source: "Team chat",
+    locator: "Design · Map proof thread",
+    text: "The map legend still needs a fix. One trail symbol is missing from the key. Please check it against the map before sending the next proof.",
+    note: "The team describes the same issue as the editor. There is no follow-up confirming the fix.",
+    links: [4, 1],
+  },
 ];
-let current = 0;
+const items = records.map((r) => [
+  r.title,
+  r.text,
+  r.source + " · " + r.locator,
+]);
+const reader = $("#reader"),
+  cards = [...document.querySelectorAll(".clip")],
+  narrow = matchMedia("(max-width:700px)");
+let origin = null,
+  current = -1;
 function source(n, label) {
   const b = document.createElement("button");
-  b.textContent = label || "[" + (n + 1) + "] " + items[n][2];
-  b.onclick = () => inspect(n);
+  b.textContent = label || "[" + (n + 1) + "] " + records[n].source;
+  b.title = records[n]?.locator || "Compare scheduled dates";
+  b.setAttribute("aria-controls", "reader");
+  b.onclick = () => inspect(n, b);
   return b;
 }
-function inspect(i) {
-  current = i;
-  $("#topic").textContent = items[i][0];
-  $("#detail").textContent = items[i][1];
-  $("#refs").replaceChildren();
-  if (i === 7) for (const n of [0, 1, 2, 5]) $("#refs").append(source(n));
-  else $("#refs").textContent = "[" + (i + 1) + "] " + items[i][2];
-  $("#next").textContent = i === 7 ? "Read the plan" : "Compare dates";
-  if (!$("dialog").open) $("dialog").showModal();
+function placeReader() {
+  if (!origin) return;
+  $(".intro").classList.remove("reading");
+  const card = origin.closest(".clip");
+  if (card) {
+    if (narrow.matches)
+      cards[Math.floor(Number(card.dataset.item) / 2) * 2 + 1].after(reader);
+    else {
+      $(".intro").classList.add("reading");
+      $(".copy-slot").append(reader);
+    }
+  } else origin.closest("article").append(reader);
 }
-$(".close").onclick = () => $("dialog").close();
-$("dialog").onclick = (e) => {
-  const r = $("dialog").getBoundingClientRect();
-  if (
-    e.target === $("dialog") &&
-    (e.clientX < r.left ||
-      e.clientX > r.right ||
-      e.clientY < r.top ||
-      e.clientY > r.bottom)
-  )
-    $("dialog").close();
-};
-$("#next").onclick = () => inspect(current === 7 ? 0 : 7);
-document
-  .querySelectorAll(".clip")
-  .forEach((b) => (b.onclick = () => inspect(Number(b.dataset.item))));
+function closeReader() {
+  if (!origin) return;
+  const last = origin;
+  origin = null;
+  current = -1;
+  reader.hidden = true;
+  $(".intro").classList.remove("reading");
+  cards.forEach((b) => b.setAttribute("aria-expanded", "false"));
+  last.focus({ preventScroll: true });
+}
+function inspect(i, trigger) {
+  if (trigger && !reader.contains(trigger)) {
+    if (
+      (trigger === origin ||
+        (trigger.matches(".clip") && origin?.matches(".clip"))) &&
+      current === i
+    )
+      return closeReader();
+    origin = trigger;
+  }
+  current = i;
+  placeReader();
+  cards.forEach((b) =>
+    b.setAttribute(
+      "aria-expanded",
+      String(origin.matches(".clip") && Number(b.dataset.item) === i),
+    ),
+  );
+  const record = records[i],
+    body = $("#detail"),
+    refs = $("#refs");
+  body.replaceChildren();
+  refs.replaceChildren();
+  $("#context").textContent = record
+    ? "Sample " + (i + 1) + " / " + record.source
+    : "Sample field / Trail guide";
+  $("#topic").textContent = record?.title || "Which date is right?";
+  if (record) {
+    const meta = document.createElement("div"),
+      quote = document.createElement("p"),
+      note = document.createElement("p");
+    meta.className = "locator";
+    meta.textContent = record.locator;
+    quote.textContent = record.text;
+    note.textContent = record.note;
+    body.append(meta, quote, note);
+    refs.append(
+      "Related ",
+      ...record.links.map((n) => source(n)),
+      source(7, "Compare dates"),
+    );
+  } else {
+    for (const [name, detail, links] of [
+      ["May 14", "Original target for both editions.", [0]],
+      [
+        "May 21",
+        "West scheduled. Map review booked, approval still pending.",
+        [2, 1],
+      ],
+      ["May 28", "East scheduled and on the calendar.", [2, 5]],
+    ]) {
+      const row = document.createElement("div"),
+        date = document.createElement("b"),
+        copy = document.createElement("span");
+      row.className = "milestone";
+      date.textContent = name;
+      const end = detail.lastIndexOf(" ");
+      const cited = document.createElement("span");
+      cited.className = "cited";
+      cited.append(
+        detail.slice(end + 1) + " ",
+        ...links.map((n) => source(n, "[" + (n + 1) + "]")),
+      );
+      copy.append(detail.slice(0, end + 1), cited);
+      row.append(date, copy);
+      body.append(row);
+    }
+    refs.append("What could delay approval? ", source(4), source(6));
+  }
+  reader.hidden = false;
+  reader.focus({ preventScroll: true });
+  const bounds = reader.getBoundingClientRect();
+  if (bounds.bottom > innerHeight || bounds.top < 74)
+    reader.scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+$(".close").onclick = closeReader;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeReader();
+});
+narrow.addEventListener("change", placeReader);
+cards.forEach((b) => {
+  b.setAttribute("aria-controls", "reader");
+  b.setAttribute("aria-expanded", "false");
+  b.onclick = () => inspect(Number(b.dataset.item), b);
+});
+
 const prompts = [...document.querySelectorAll(".questions button")];
 const examples = [
   {
-    read: "The release table gives an exact answer [3]. A schema lookup avoids distraction from the cover proof.",
+    read: "West is scheduled for May 21 [3]. The cover approval [4] has no bearing on this date.",
     note: "West appears in the release table [3] and the cover proof [4]. Only the table gives the date.",
   },
   {
     read: "The expanded schema can now represent this dependency.",
-    note: "The editor puts approval on hold [5]. Chat identifies a missing symbol [7], and the review ticket calls for a correction [2]. A delay is possible, not confirmed.",
+    note: "The editor asks to hold the proof [5]. Chat identifies a missing symbol [7], and the review ticket calls for a correction [2]. A delay is possible, not confirmed.",
   },
   {
     read: "The schema separates the two editions.",
@@ -133,6 +245,7 @@ const evidence = items
   .slice(0, 7)
   .map(([source, text, locator]) => ({ source, text, locator }));
 function schemaView() {
+  if (origin?.closest(".comparison")) closeReader();
   const expanded = $("#extend").checked,
     blocker = selected === 1,
     mapMode = blocker && expanded;
