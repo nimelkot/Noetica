@@ -57,7 +57,7 @@ async function work(msg, fn) {
     $("message").textContent = e.message;
   } finally {
     busy = false;
-    $("submit").disabled = false;
+    $("submit").disabled = !selected?.length;
   }
 }
 const mobile = () => innerWidth <= 780;
@@ -82,15 +82,18 @@ const short = (name) =>
     .replace(/\.(pdf|txt|md)$/i, "")
     .split(" - ")
     .pop();
-const modeName = (m) => m.label.replace(/\b\w/g, (c) => c.toUpperCase());
+const modeName = (m) =>
+  m.label
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\b(?:Dart|Nasa|Dsn|Jpl|Ccf|Api|Json)\b/g, (t) => t.toUpperCase());
 const colors = [
-  "#78e7d3",
+  "#ff9379",
   "#ae95ff",
   "#77baff",
   "#f1bd76",
   "#ea94c5",
   "#91c9ff",
-  "#a6e49a",
+  "#f39bce",
 ];
 const byId = (id) => library.rows.find((r) => r.id === id);
 function list(rows) {
@@ -108,8 +111,8 @@ function list(rows) {
             " · </b>"
           : "") +
         esc(short(r.name)) +
-        " / p. " +
-        r.page +
+        " / " +
+        locationOf(r) +
         "</span>" +
         esc(r.text.slice(0, 195)) +
         (r.text.length > 195 ? "…" : "") +
@@ -117,9 +120,133 @@ function list(rows) {
     )
     .join("");
 }
+
+let synthesis = true;
+const demoQuestion =
+  "How did DART change the orbit of Dimorphos, and why do the reported estimates differ?";
+function setMethod(enabled) {
+  synthesis = enabled;
+  $("compose").setAttribute("aria-pressed", String(enabled));
+  $("lookup").setAttribute("aria-pressed", String(!enabled));
+  $("question").placeholder = enabled
+    ? "Compare findings across sources…"
+    : "Ask for a specific fact…";
+}
+$("compose").onclick = () => setMethod(true);
+$("lookup").onclick = () => setMethod(false);
+function locationOf(r) {
+  return r.url
+    ? "NASA · " + r.date + " · ¶ " + r.page
+    : /\.pdf$/i.test(r.name)
+      ? "Page " + r.page + " · Offset " + r.offset
+      : "Offset " + r.offset;
+}
+function citations(refs) {
+  return refs
+    .map(
+      (id) =>
+        '<button class="cite" data-row="' +
+        id +
+        '" title="Read evidence ' +
+        (view.citationIds.indexOf(id) + 1) +
+        '">[' +
+        (view.citationIds.indexOf(id) + 1) +
+        "]</button>",
+    )
+    .join(" ");
+}
+function brief() {
+  const v = view;
+  if (!v.claims.length && !v.issues.length)
+    return "<h2>Insufficient evidence</h2><p>Try a different question or add a source.</p>";
+  return (
+    "<h2>" +
+    esc(v.question) +
+    '</h2><div class="meta">' +
+    new Set(v.citationIds.map((id) => byId(id).group)).size +
+    " sources · " +
+    v.citationIds.length +
+    " citations</div>" +
+    v.issues
+      .map(
+        (c) =>
+          '<div class="finding"><h3>' +
+          esc(c.kind) +
+          "</h3>" +
+          esc(c.text) +
+          " " +
+          citations(c.refs) +
+          (c.calculation ? "<small>" + esc(c.calculation) + "</small>" : "") +
+          "</div>",
+      )
+      .join("") +
+    (v.failed
+      ? "<small>Generation unavailable. Showing source passages.</small>"
+      : "") +
+    v.claims
+      .map((c) => {
+        const r = byId(c.refs[0]);
+        return (
+          '<div class="claim"><div class="meta">' +
+          esc(r.date || short(r.name)) +
+          " · " +
+          (c.corroboration
+            ? "Corroborated"
+            : c.scores
+              ? "Verified paraphrase"
+              : "Source excerpt") +
+          "</div>" +
+          esc(c.text) +
+          " " +
+          citations(c.refs) +
+          "</div>"
+        );
+      })
+      .join("") +
+    (v.links.length
+      ? '<details class="related"><summary>Cross-source links (' +
+        v.links.length +
+        ")</summary>" +
+        v.links
+          .map(
+            (l) =>
+              "<p>" +
+              esc(l.terms.join(" · ")) +
+              " " +
+              citations(l.refs) +
+              "</p>",
+          )
+          .join("") +
+        "</details>"
+      : "") +
+    "<h3>References</h3>" +
+    v.citationIds
+      .map((id, i) => {
+        const r = byId(id);
+        return (
+          '<button class="item" data-row="' +
+          id +
+          '">[' +
+          (i + 1) +
+          "] " +
+          esc(short(r.name)) +
+          "<small>" +
+          esc(locationOf(r)) +
+          "</small></button>"
+        );
+      })
+      .join("")
+  );
+}
 function render() {
   $("back").hidden = true;
-  $("title").textContent = view ? "Answer" : "Field overview";
+  $("title").textContent =
+    view?.type === "synthesis" ? "Research brief" : view ? "Answer" : "Explore";
+  $("legend").hidden = !view;
+  $("legend").innerHTML =
+    view?.type === "synthesis"
+      ? "<span><i></i>Cited passage</span><span>Lines connect related sources</span>"
+      : "<span><i></i>Supports</span><span><i></i>Contradicts</span><span><i></i>Neutral or unscored</span>";
   $("trace").disabled = !view;
   $("stats").textContent =
     library.rows.length +
@@ -128,67 +255,77 @@ function render() {
     " clusters" +
     (view?.selected ? "  /  peak relevance %" : "");
   $("empty").hidden = !!library.rows.length;
-  $("content").innerHTML = view
-    ? '<p class="question">' +
-      esc(view.question) +
-      '</p><div class="tag ' +
-      view.status +
-      '">' +
-      view.status +
-      '</div><div class="answer">' +
-      esc(view.answer) +
-      "</div>" +
-      (view.claim
-        ? '<div class="bars">Support <span class="right">' +
-          fmt(view.support) +
-          '</span><div class="track"><div style="width:' +
-          100 * view.support +
-          '%"></div></div>Contradiction <span class="right">' +
-          fmt(view.contradiction) +
-          '</span><div class="track"><div style="width:' +
-          100 * view.contradiction +
-          '%"></div></div></div><details><summary>Verification details</summary><p>' +
-          esc(view.claim) +
-          "</p>DeBERTa checked " +
+  $("content").innerHTML =
+    view?.type === "synthesis"
+      ? brief()
+      : view
+        ? '<p class="question">' +
+          esc(view.question) +
+          '</p><div class="tag ' +
+          view.status +
+          '">' +
+          view.status +
+          '</div><div class="answer">' +
+          esc(view.answer) +
+          "</div>" +
+          (view.claim
+            ? '<div class="bars">Support <span class="right">' +
+              fmt(view.support) +
+              '</span><div class="track"><div style="width:' +
+              100 * view.support +
+              '%"></div></div>Contradiction <span class="right">' +
+              fmt(view.contradiction) +
+              '</span><div class="track"><div style="width:' +
+              100 * view.contradiction +
+              '%"></div></div></div><details><summary>Verification details</summary><p>' +
+              esc(view.claim) +
+              "</p>DeBERTa checked " +
+              view.rows.length +
+              " passages. " +
+              view.counted.length +
+              " contributed after source grouping. Scores are evidence indices.</details>"
+            : "") +
+          "<hr><h3>Retrieved passages · " +
           view.rows.length +
-          " passages. " +
-          view.counted.length +
-          " contributed after source grouping. Scores are evidence indices.</details>"
-        : "") +
-      "<hr><h3>Retrieved passages · " +
-      view.rows.length +
-      "</h3>" +
-      list(
-        [...view.rows].sort(
-          (a, b) =>
-            Number(b.id === view.selected) - Number(a.id === view.selected),
-        ),
-      )
-    : "<h2>" +
-      (library.rows.length ? "Semantic clusters" : "No sources selected") +
-      "</h2><p>Each dot is a passage. Select a cluster to read related passages or ask a question to highlight evidence.</p>" +
-      library.modes
-        .map(
-          (m, i) =>
-            '<button class="item" data-mode="' +
-            i +
-            '"><i style="background:' +
-            colors[i] +
-            '"></i> ' +
-            esc(modeName(m)) +
-            '<span class="right">' +
-            m.points.length +
-            "</span></button>",
-        )
-        .join("");
+          "</h3>" +
+          list(
+            [...view.rows].sort(
+              (a, b) =>
+                Number(b.id === view.selected) - Number(a.id === view.selected),
+            ),
+          )
+        : "<h2>" +
+          (library.rows.length ? "Semantic clusters" : "No sources selected") +
+          "</h2><p>Each dot is a passage. Select a cluster to read related passages or ask a question to highlight evidence.</p>" +
+          library.modes
+            .map(
+              (m, i) =>
+                '<button class="item" data-mode="' +
+                i +
+                '"><i style="background:' +
+                colors[i] +
+                '"></i> ' +
+                esc(modeName(m)) +
+                '<span class="right">' +
+                m.points.length +
+                "</span></button>",
+            )
+            .join("");
+  if (!view && library.docs.some((d) => d.url && selected.includes(d.group)))
+    $("content").insertAdjacentHTML(
+      "afterbegin",
+      '<button class="example" id="example">Compare the DART mission reports ↗</button>',
+    );
   $("history").innerHTML =
     historyList
       .map(
-        (q, i) =>
+        ({ q, method }, i) =>
           '<button data-history="' +
           i +
           '" class="' +
-          (q === view?.question ? "active" : "") +
+          (q === view?.question && method === (view?.type === "synthesis")
+            ? "active"
+            : "") +
           '">' +
           icon("history") +
           esc(q) +
@@ -204,45 +341,60 @@ function detail(id) {
   show();
   $("title").textContent = "Source passage";
   $("back").hidden = false;
+  const finding = view?.claims?.find((c) => c.refs[0] === id);
   let text = esc(r.text);
   if (view?.selected === id && view.span)
     text = text.replace(esc(view.span), (s) => "<mark>" + s + "</mark>");
   $("content").innerHTML =
     "<h2>" +
     esc(short(r.name)) +
-    '</h2><div class="meta">Page ' +
-    r.page +
-    " · Offset " +
-    r.offset +
+    '</h2><div class="meta">' +
+    esc(locationOf(r)) +
     "</div><blockquote>" +
     text +
     "</blockquote>" +
-    (r.scores
-      ? "<hr><h3>Independent verification</h3><p>" +
-        esc(view.claim) +
-        "</p>" +
-        ["Contradiction", "Entailment", "Neutral"]
-          .map(
-            (s, i) =>
-              "<p>" +
-              s +
-              '<span class="right">' +
-              fmt(r.scores[i]) +
-              "</span></p>",
-          )
-          .join("") +
-        "<small>" +
-        (view.counted.includes(id)
-          ? "Counted"
-          : !r.quality
-            ? "Below relevance cutoff"
-            : !r.weight
-              ? "Neutral or uncertain"
-              : "Same source capped") +
-        " · Weight " +
-        fmt(r.weight) +
+    (r.url
+      ? '<a href="' +
+        r.url +
+        '" target="_blank" rel="noopener noreferrer">Open original NASA report ↗</a>'
+      : "") +
+    (finding?.scores
+      ? "<hr><h3>Verified claim</h3><p>" +
+        esc(finding.text) +
+        "</p><small>Entailment " +
+        fmt(finding.scores[1]) +
+        " · Contradiction " +
+        fmt(finding.scores[0]) +
         "</small>"
-      : "<p>Unscored passage</p>") +
+      : "") +
+    (view?.type === "synthesis"
+      ? ""
+      : r.scores
+        ? "<hr><h3>Independent verification</h3><p>" +
+          esc(view.claim) +
+          "</p>" +
+          ["Contradiction", "Entailment", "Neutral"]
+            .map(
+              (s, i) =>
+                "<p>" +
+                s +
+                '<span class="right">' +
+                fmt(r.scores[i]) +
+                "</span></p>",
+            )
+            .join("") +
+          "<small>" +
+          (view.counted.includes(id)
+            ? "Counted"
+            : !r.quality
+              ? "Below relevance cutoff"
+              : !r.weight
+                ? "Neutral or uncertain"
+                : "Same source capped") +
+          " · Weight " +
+          fmt(r.weight) +
+          "</small>"
+        : "<p>Unscored passage</p>") +
     "<hr><h3>Source file</h3><p>" +
     esc(r.name) +
     "</p><small>SHA-256</small><code>" +
@@ -269,12 +421,19 @@ $("back").onclick = () => {
 };
 $("content").onclick = (e) => {
   const b = e.target.closest("button");
-  if (b?.dataset.row) detail(b.dataset.row);
+  if (b?.id === "example") {
+    setMethod(true);
+    query(demoQuestion);
+  } else if (b?.dataset.row) detail(b.dataset.row);
   else if (b?.dataset.mode) cluster(+b.dataset.mode);
 };
 $("history").onclick = (e) => {
   const b = e.target.closest("button");
-  if (b) query(historyList[b.dataset.history]);
+  if (b) {
+    const item = historyList[b.dataset.history];
+    setMethod(item.method);
+    query(item.q);
+  }
 };
 function reset() {
   zoom = 1;
@@ -284,6 +443,13 @@ function reset() {
 }
 async function refresh(ids) {
   library = await api("library", { ids });
+  if (
+    !selected &&
+    !ids &&
+    library.docs.some((d) => d.url) &&
+    library.docs.some((d) => !d.url)
+  )
+    return refresh(library.docs.filter((d) => d.url).map((d) => d.group));
   selected = ids || library.docs.map((d) => d.group);
   view = null;
   reset();
@@ -297,8 +463,7 @@ async function refresh(ids) {
         "><span>" +
         esc(short(d.name)) +
         "<small>" +
-        d.pages +
-        " pp · " +
+        (d.date ? d.date + " · " : d.pages > 1 ? d.pages + " pages · " : "") +
         d.count +
         ' passages</small></span></label><button aria-label="Remove document" data-remove="' +
         i +
@@ -307,7 +472,8 @@ async function refresh(ids) {
         "</button></div>",
     )
     .join("");
-  $("count").textContent = library.docs.length;
+  $("count").textContent = selected.length + " / " + library.docs.length;
+  $("submit").disabled = !selected.length;
   render();
 }
 $("docs").onchange = (e) => {
@@ -332,8 +498,7 @@ $("docs").onclick = (e) => {
       await refresh();
     });
 };
-for (const id of ["import", "browse", "add"])
-  $(id).onclick = () => $("files").click();
+for (const id of ["import", "browse"]) $(id).onclick = () => $("files").click();
 function upload(files) {
   work("Reading and embedding documents…", async () => {
     try {
@@ -352,15 +517,29 @@ document.ondrop = (e) => {
 };
 async function query(q) {
   if (!q.trim() || !selected?.length) return;
+  if (busy) return;
   $("question").value = q;
-  await work("Searching passages and verifying evidence…", async () => {
-    $("hover").hidden = true;
-    view = await api("ask", { question: q, ids: selected });
-    historyList = [q, ...historyList.filter((t) => t !== q)].slice(0, 10);
-    reset();
-    show();
-    render();
-  });
+  const method = synthesis;
+  await work(
+    method
+      ? "Drafting and verifying citations locally…"
+      : "Searching passages…",
+    async () => {
+      $("hover").hidden = true;
+      view = await api(method ? "synthesize" : "ask", {
+        question: q,
+        ids: selected,
+      });
+      if ($("question").value === q) $("question").value = "";
+      historyList = [
+        { q, method },
+        ...historyList.filter((t) => t.q !== q || t.method !== method),
+      ].slice(0, 10);
+      reset();
+      show();
+      render();
+    },
+  );
 }
 $("ask").onsubmit = (e) => {
   e.preventDefault();
@@ -404,9 +583,9 @@ function draw() {
   for (let x = 12; x < W; x += 22)
     for (let y = 12; y < H; y += 22) ctx.fillRect(x, y, 1.3, 1.3);
   const cx = W / 2 + dx,
-    cy = (H - 50) / 2 + dy;
+    cy = (H - 100) / 2 + dy;
   const w = Math.min(W * 0.88, (H - 160) * 1.28) * zoom,
-    h = Math.min(H - 180, W * 0.94) * zoom;
+    h = Math.min(H - 250, W * 0.94) * zoom;
   const groups = library.modes;
   const points = [];
   const locations = groups.map((g, i) => {
@@ -479,9 +658,22 @@ function draw() {
     });
     return { x, y, size, color, i, g, activation };
   });
-  const active = points.filter((p) => p.r);
+  const active = points.filter((p) =>
+    view?.citationIds ? view.citationIds.includes(p.id) : p.r,
+  );
   const anchor = active.find((p) => p.id === view?.selected);
-  if (anchor)
+  if (view?.links) {
+    for (const link of view.links) {
+      const [a, b] = link.refs.map((id) => points.find((p) => p.id === id));
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+      ctx.strokeStyle = "#caa0ff99";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  } else if (anchor)
     for (const p of active) {
       ctx.beginPath();
       ctx.moveTo(anchor.x, anchor.y);
@@ -491,18 +683,21 @@ function draw() {
         p.x,
         p.y,
       );
-      ctx.strokeStyle = p.r.weight ? "#90ebd1aa" : "#9ba9ce47";
+      ctx.strokeStyle = p.r.weight ? "#d2aaffad" : "#9ba9ce47";
       ctx.stroke();
     }
   for (const p of points.sort((a, b) => !!a.r - !!b.r)) {
     const chosen = p.id === focus || p === anchor;
-    const color = p.r?.weight
-      ? p.r.sign === "+"
-        ? "#74ffcf"
-        : "#ff9078"
-      : p.r
-        ? "#b6bcca"
-        : p.color;
+    const cited = view?.citationIds?.includes(p.id);
+    const color = cited
+      ? "#d7baff"
+      : p.r?.weight
+        ? p.r.sign === "+"
+          ? "#c6a6ff"
+          : "#ff9078"
+        : p.r
+          ? "#b6bcca"
+          : p.color;
     ctx.globalAlpha =
       p.r || chosen ? 1 : view?.selected ? 0.33 + 0.65 * p.activation : 0.88;
     ctx.shadowColor = color;
@@ -513,7 +708,7 @@ function draw() {
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
-    if (chosen || p.r?.weight) {
+    if (chosen || p.r?.weight || cited) {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -569,7 +764,7 @@ canvas.onpointermove = (e) => {
     const el = $("hover"),
       r = byId(p.id);
     el.textContent =
-      short(r.name) + " · p. " + r.page + " — " + r.text.slice(0, 165);
+      short(r.name) + " · " + locationOf(r) + " — " + r.text.slice(0, 165);
     el.hidden = false;
     el.style.left =
       Math.max(

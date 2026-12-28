@@ -2,11 +2,11 @@
 
 # Noetica
 
-Ask a question across local documents. Follow the answer back to a highlighted passage, inspect competing evidence, and see how a change of sources alters the semantic field.
+Build a cited brief from local documents. Follow its claims to the evidence, compare competing accounts and inspect the concepts they share.
 
 ## Run the document workspace
 
-Use Node 24 and npm. The first setup downloads four quantized models (about 285 MB plus tokenizers). The model files are verified against SHA-256 checksums before use.
+Use Node 24 and npm. The first setup downloads five quantized models (about 1.4 GB in total). The model files are verified against SHA-256 checksums before use.
 
 ```sh
 npm ci --ignore-scripts
@@ -19,13 +19,32 @@ Open [127.0.0.1:8792](http://127.0.0.1:8792). Drop in PDF, TXT or Markdown files
 
 For a quick reproducible conflict, import two separate text files containing “The bridge is open to traffic.” and “The bridge is not open to traffic.” Ask **Is the bridge open to traffic?** The result is disputed. Deselect the first file and ask again to see the refutation. Automated tests cover this case.
 
+## Explore an actual mission
+
+Run **npm run demo** after model setup. This fetches the public NASA reports into the ignored .local directory on first use. Open the workspace and select **Compare the DART mission reports**. No document text is sent to an AI service.
+
+The sources cover [the impact](https://www.nasa.gov/news-release/nasas-dart-mission-hits-asteroid-in-first-ever-planetary-defense-test/), [the first estimate](https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/) and [a later orbit and shape study](https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/). The adapter indexes selected article paragraphs, excluding navigation and contact blocks. Paragraph numbers count from one in the article body. If a site changes its markup, review reports.mjs.
+
+Try asking how the measurements evolved, which instruments contributed to the findings, or what the accounts have in common. Click any bracketed reference to inspect the source passage. For NASA material the passage links out to its original publication. Export saves the selected evidence, claim references and verification details as JSON.
+
+## Two ways to ask
+
+**Synthesize** runs a local [Qwen 2.5 1.5B Instruct model](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) with llama.cpp on the CPU. The first response can take a minute. The service caches up to ten briefs in memory by question and source selection.
+
+- For topical questions, rank passages semantically and reserve space for multiple sources. For short overview requests like “Summarize these documents”, use the collection centroid. Retrieval is bounded and a brief can omit documents.
+- Draft from five selected excerpts. Check each candidate sentence against original passages with DeBERTa. Reject unsupported quantities, weak entailment and unresolvable references. Source excerpts can fill coverage gaps when generation fails or claims are rejected.
+- Merge closely matching statements with strong bidirectional entailment and matching numbers. Flag strong two-way contradictions between comparable passages. Leave unresolved accounts visible together. Dates alone do not establish which source is right.
+- A narrow arithmetic rule compares reported duration changes in minutes and seconds against explicit uncertainty in dated reports. It retains both citations. Other numerical disputes need review. Cross-source links show shared terms and similarity, without asserting causal relationships.
+
+**Find a fact** uses extractive question answering for a short answer and independent stance checks. Its scores and evidence list are separate from the synthesis view.
+
 ## Read the field
 
-The N mark shows two paths meeting at one observation. In the workspace each dot represents a passage. Drag to pan and use the wheel to zoom. Click a label for its nearest passages, or select a dot to inspect its text, page, normalized character offset and source digest.
+The apricot and violet N folds two pages into one mark. In the workspace each dot represents a passage. Drag to pan and use the wheel to zoom. Click a label for its nearest passages, or select a dot to inspect its text, page, normalized character offset and source digest.
 
-The field groups normalized embeddings by spherical clustering. Distance from a cluster center encodes similarity rank within that cluster. Angles and the relative positions of clusters are for layout. Contours are visual guides. The percentage is the highest hybrid retrieval score in that cluster. Queries change point emphasis, cluster size and the paths from the proposed answer to retrieved evidence. Those paths represent co-retrieval, not logical entailment.
+The field groups normalized embeddings by spherical clustering. Distance from a cluster center encodes similarity rank within that cluster. Angles and the relative positions of clusters are for layout. Contours are visual guides. The percentage is the highest hybrid retrieval score in that cluster. Queries change point emphasis, cluster size and the highlighted evidence. In synthesis, links connect related passages across documents. In fact lookup, paths show co-retrieval.
 
-## From question to evidence
+## Fact lookup pipeline
 
 1. PDF.js extracts text by page. A sentence filter skips some tables, formulas, very short fragments and long spans. Scanned images need OCR first.
 2. MiniLM embeds passages and the question. Cosine similarity and weighted lexical overlap produce a shortlist of 32. An MS MARCO cross-encoder reranks question–passage pairs.
@@ -37,9 +56,9 @@ The verifier is independent of the extraction model. It can score the same passa
 
 ## Limits
 
-This is an English-language local research workspace for one trusted user. Anyone with access to the local endpoint can see the active library. Keep it on loopback. The server holds uploaded documents in memory until removed or stopped. Query history is tab-local. Document limits are 15 MB, 100 PDF pages, 1,200 readable passages per file and 2,500 per session.
+This is an English-language local research workspace for one trusted user. Anyone with access to the local endpoint can see the active library. Keep it on loopback. The server holds uploaded documents in memory until removed or stopped. The demo downloads only its predefined public reports and retains those files locally. Query history is tab-local. Document limits are 15 MB, 100 PDF pages, 1,200 readable passages per file and 2,500 per session.
 
-Short factual questions work best. Broad summaries, multi-part questions, ambiguous negation and unusual syntax can produce poor hypotheses. Inspect the quotation before relying on a result. Relevance cutoffs are pilot heuristics. This is extractive QA with learned retrieval and NLI, without generative synthesis or automatic ingestion of model predictions as permanent facts. The versioned structured ledger below is a separate application.
+Short factual questions work best. Broad summaries, multi-part questions, ambiguous negation and unusual syntax can produce poor hypotheses. Inspect the quotation before relying on a result. Relevance cutoffs are pilot heuristics. A verified paraphrase passed a model check and may still be wrong. Inspect citations, especially for dates, numbers, negation, or changing measurement conditions. Claims are never automatically ingested as permanent facts. The versioned structured ledger below is a separate application.
 
 Model artifacts come from the Xenova repositories for [MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2), [MS MARCO](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2), [DistilBERT](https://huggingface.co/Xenova/distilbert-base-cased-distilled-squad) and [DeBERTa](https://huggingface.co/Xenova/nli-deberta-v3-small). Review their individual terms before redistribution.
 

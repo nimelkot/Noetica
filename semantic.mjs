@@ -155,6 +155,35 @@ export function modes(rows) {
       for (const w of new Set(words(r.text)))
         counts.set(w, (counts.get(w) || 0) + 1);
     const score = (w) => counts.get(w) * Math.log(1 + rows.length / df.get(w));
+    const ignored = new Set(
+      "said also first more their that will from other than when over after before about have this which could would there were been what into during these some only both globally still team division".split(
+        " ",
+      ),
+    );
+    const phrases = new Map();
+    for (const r of g) {
+      const tokens = r.text.match(/[A-Za-z]{3,}/g) || [];
+      const present = new Set();
+      for (let j = 1; j < tokens.length; j++) {
+        const a = tokens[j - 1].toLowerCase(),
+          b = tokens[j].toLowerCase();
+        if (
+          !counts.has(a) ||
+          !counts.has(b) ||
+          ignored.has(a) ||
+          ignored.has(b)
+        )
+          continue;
+        const phrase = a + " " + b;
+        if (!present.has(phrase))
+          phrases.set(phrase, (phrases.get(phrase) || 0) + 1);
+        present.add(phrase);
+      }
+    }
+    const topPhrase = [...phrases.keys()]
+      .filter((p) => !taken.has(p) && (phrases.get(p) > 1 || g.length <= 3))
+      .sort((a, b) => phrases.get(b) - phrases.get(a))[0];
+    if (topPhrase) taken.add(topPhrase);
     const label = [...counts.keys()]
       .filter((w) => !taken.has(w) && /^[a-z]{4,}$/.test(w))
       .sort((a, b) => score(b) - score(a))
@@ -162,7 +191,7 @@ export function modes(rows) {
     label.forEach((w) => taken.add(w));
     return [
       {
-        label: label.join(" · ") || "Group " + (i + 1),
+        label: topPhrase || label.join(" · ") || "Group " + (i + 1),
         points: g.map((r) => ({ id: r.id, fit: dot(r.v, centers[i]) })),
       },
     ];

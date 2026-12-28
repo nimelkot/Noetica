@@ -4,7 +4,13 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { setup } from "./setup.mjs";
 import { load, read, index, modes, ask, models } from "./semantic.mjs";
+import { reports, getReport } from "./reports.mjs";
+import { writer, synthesize } from "./synthesis.mjs";
 await setup();
+const generate = await writer();
+const cache = new Map();
+const demo = process.argv.includes("--dart");
+
 const ai = await load(),
   docs = new Map();
 async function add(name, data) {
@@ -20,7 +26,12 @@ async function add(name, data) {
   docs.set(doc.group, await index(ai, doc));
   console.log("Indexed", name, doc.rows.length);
 }
-for (const f of process.argv.slice(2))
+if (demo)
+  for (const meta of reports) {
+    const doc = await index(ai, await getReport(meta));
+    docs.set(doc.group, doc);
+  }
+for (const f of process.argv.slice(2).filter((x) => x !== "--dart"))
   await add(path.basename(f), fs.readFileSync(f));
 const port = Number(process.env.PORT || 8792);
 const host = "127.0.0.1:" + port,
@@ -80,15 +91,27 @@ createServer(async (req, res) => {
       return send({ ok: true });
     }
     const { ids, question, id } = JSON.parse(data.toString());
-    if (req.url === "/remove") docs.delete(id);
+    if (req.url === "/remove") {
+      cache.clear();
+      docs.delete(id);
+    }
     const selected = [...docs.values()].filter(
       (d) => !ids || ids.includes(d.group),
     );
     const rows = selected.flatMap((d) => d.rows);
+    if (req.url === "/synthesize") {
+      const key = JSON.stringify([selected.map((d) => d.group), question]);
+      if (!cache.has(key)) {
+        const answer = await synthesize(ai, generate, rows, question);
+        if (cache.size >= 10) cache.delete(cache.keys().next().value);
+        cache.set(key, answer);
+      }
+      return send(cache.get(key));
+    }
     if (req.url === "/ask") return send(await ask(ai, rows, question));
     if (req.url === "/library" || req.url === "/remove")
       return send({
-        models,
+        models: [...models, "Qwen2.5-1.5B-Instruct-Q4_K_M"],
         docs: [...docs.values()].map(({ rows, ...d }) => ({
           ...d,
           count: rows.length,

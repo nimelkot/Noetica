@@ -16,8 +16,7 @@
         data-icon="panel"
       ></button>
       <div class="brand"><img src="mark.svg" width="35" alt="" />Noetica</div>
-      <span class="divider"></span><span class="breadcrumb">Workspace</span
-      ><span class="breadcrumb">/</span><strong>Concept field</strong>
+      <span class="divider"></span><strong>Concept field</strong>
       <div class="spacer"></div>
       <button id="trace" data-icon="export" disabled>Export</button
       ><button
@@ -30,12 +29,6 @@
       <aside id="library">
         <div class="section">
           <h3>Sources <span id="count"></span></h3>
-          <button
-            id="add"
-            data-icon="plus"
-            title="Add source"
-            aria-label="Add source"
-          ></button>
         </div>
         <input id="files" type="file" accept=".pdf,.txt,.md" multiple hidden />
         <div id="docs"></div>
@@ -47,7 +40,7 @@
           <summary><i></i> Local inference</summary>
           <p>
             MiniLM · embeddings<br />MS MARCO · reranking<br />DistilBERT ·
-            extraction<br />DeBERTa · verification
+            extraction<br />DeBERTa · verification<br />Qwen 2.5 · synthesis
           </p>
           <p>Session only. Documents stay on this machine.</p>
         </details>
@@ -58,7 +51,6 @@
           aria-label="Interactive semantic clusters. Select a passage or cluster."
         ></canvas>
         <div id="caption">
-          <div class="eyebrow">Contextual concept field</div>
           <div id="stats"></div>
         </div>
         <div class="tools">
@@ -75,13 +67,17 @@
         </div>
         <div id="dock">
           <div id="message" role="status"></div>
+          <div id="methods">
+            <button id="compose" aria-pressed="true">Synthesize</button
+            ><button id="lookup" aria-pressed="false">Find a fact</button>
+          </div>
           <form id="ask">
             <span data-icon="search"></span
             ><input
               id="question"
               maxlength="300"
               aria-label="Ask your documents"
-              placeholder="Ask your documents…"
+              placeholder="Compare findings across sources…"
               required
               autocomplete="off"
             /><button data-icon="arrow" aria-label="Ask" id="submit"></button>

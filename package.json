@@ -6,14 +6,17 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test test.js semantic.test.mjs",
+    "test": "node --test test.js semantic.test.mjs synthesis.test.mjs",
     "start": "node studio.mjs",
     "probe": "node probe.js",
     "ledger": "node service.js",
-    "models": "node setup.mjs"
+    "models": "node setup.mjs",
+    "demo": "node studio.mjs --dart"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
+    "cheerio": "1.1.2",
+    "node-llama-cpp": "3.14.2",
     "pdfjs-dist": "5.6.205"
   }
 }
