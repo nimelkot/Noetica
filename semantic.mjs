@@ -1,3 +1,4 @@
+import { parse, passages } from "./connector/parse.mjs";
 import { env, pipeline } from "@huggingface/transformers";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -57,43 +58,24 @@ export async function load() {
 }
 export async function read(name, bytes) {
   const group = createHash("sha256").update(bytes).digest("hex");
-  const pages = [];
-  if (/\.pdf$/i.test(name)) {
-    const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const doc = await getDocument({
-      data: Uint8Array.from(bytes),
-      isEvalSupported: false,
-      useSystemFonts: true,
-    }).promise;
-    try {
-      if (doc.numPages > 100) throw Error("Limit is 100 pages");
-      for (let i = 1; i <= doc.numPages; i++) {
-        const page = await doc.getPage(i);
-        pages.push(
-          (await page.getTextContent()).items.map((x) => x.str).join(" "),
-        );
-      }
-    } finally {
-      await doc.destroy();
-    }
-  } else if (/\.(txt|md)$/i.test(name))
-    pages.push(new TextDecoder("utf8", { fatal: true }).decode(bytes));
-  else throw Error("Choose PDF, TXT or MD");
+  const pages = await parse(name, bytes);
   const rows = [];
-  for (let i = 0; i < pages.length; i++) {
-    const page = pages[i].replace(/\s+/g, " ").trim();
-    for (const match of page.matchAll(/.+?(?:[.!?](?=\s+[A-Z0-9"“]|$)|$)/gu)) {
-      let text = match[0].trim();
-      if (
-        text.length < 20 ||
-        text.length > 650 ||
-        text.split(/\s+/).length > 105 ||
-        /[{}]|(?:\w+_){2}|https?:|(?:\d+\s+){5}/.test(text)
-      )
-        continue;
-      const offset = page.indexOf(text, match.index);
-      const id = group.slice(0, 12) + "-" + (i + 1) + "-" + offset;
-      rows.push({ id, group, name, page: i + 1, offset, text });
+  const splitter = new Intl.Segmenter("en", { granularity: "sentence" });
+  for (const { page, offset, text } of passages(pages)) {
+    for (const { segment, index } of splitter.segment(
+      text.replace(/\n/g, " "),
+    )) {
+      const value = segment.trim();
+      if (!value) continue;
+      const start = offset + index;
+      rows.push({
+        id: group.slice(0, 12) + "-" + page + "-" + start,
+        group,
+        name,
+        page,
+        offset: start,
+        text: value,
+      });
     }
   }
   if (!rows.length || rows.length > 1200)

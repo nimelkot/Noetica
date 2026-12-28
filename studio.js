@@ -803,5 +803,5 @@ $("fit").onclick = reset;
 new ResizeObserver(draw).observe(canvas);
 if (location.protocol === "file:") {
   $("message").textContent =
-    "Start node studio.mjs and open http://127.0.0.1:8792 to run the models.";
+    "Start node studio.mjs and open http://127.0.0.1:8793 to run the models.";
 } else work("Loading field…", () => refresh());

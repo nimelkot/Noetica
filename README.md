@@ -2,9 +2,25 @@
 
 # Noetica
 
-Build a cited brief from local documents. Follow its claims to the evidence, compare competing accounts and inspect the concepts they share.
+A local MCP connector for building a cited context field across the tools your agent already uses. Noetica needs no direct database login. Use the existing agent for discovery, access checks and synthesis.
 
-## Run the document workspace
+**[Download ZIP](https://github.com/nimelkot/Noetica/archive/refs/heads/main.zip)** · [Connector setup and example prompts](connector/README.md) · [Interactive sample HTML](site/example.html)
+
+## Quick start
+
+Use Node 24. Run `npm ci --prefix connector` at the repository root. Launch `node preview.mjs` and visit [Connect MCP](http://127.0.0.1:8792/#connect). Or open site/example.html directly. The local stdio connector runs independently of the website and only needs the connector directory for standard tools.
+
+Run `node --test connector/test.mjs` for the connector suite. Set NOETICA_MODELS=1 to include the local model checks after installing the optional workspace below. Run `node example.mjs` to rebuild the example.
+
+## Hosting and checkout
+
+The website and stateless /mcp endpoint share a [Cloudflare Worker](https://developers.cloudflare.com/workers/platform/pricing/). From the root, use `npx wrangler deploy --dry-run` to inspect the bundle, then `npx wrangler deploy` with your Cloudflare account. The Connect section derives the Streamable HTTP URL from the site origin. Review usage before upgrading the free plan. Apply per-client limits before opening high-volume access.
+
+Remote mode offers only map_context. It receives submitted excerpts over HTTP, processes up to 96 KiB per request and sets no-store. No application database, file access, account system or server-side connector configuration is used. The endpoint is public. Use local mode for confidential material. Consider client, hosting and model-provider logs.
+
+To preview Pro, create a Stripe sandbox [Payment Link](https://docs.stripe.com/payment-links/create) for a $10 USD monthly subscription. Set STRIPE_PAYMENT_LINK to its test URL using `npx wrangler secret put STRIPE_PAYMENT_LINK` or an ignored .env with `node --env-file=.env preview.mjs`. The public UI shows test checkout only. No live billing, entitlements or webhook processing are enabled.
+
+## Optional local AI studio
 
 Use Node 24 and npm. The first setup downloads five quantized models (about 1.4 GB in total). The model files are verified against SHA-256 checksums before use.
 
@@ -15,7 +31,7 @@ npm test
 npm start
 ```
 
-Open [127.0.0.1:8792](http://127.0.0.1:8792). Drop in PDF, TXT or Markdown files, or preload them with `node studio.mjs "report.pdf" "minutes.txt"`. The server must be running for inference. After setup, document processing and model inference work offline.
+Open [127.0.0.1:8793](http://127.0.0.1:8793). Drop in PDF, Office, Markdown, HTML, JSON or text files, or preload them with `node studio.mjs "report.pdf" "minutes.txt"`. The server must be running for inference. After setup, document processing and model inference work offline.
 
 For a quick reproducible conflict, import two separate text files containing “The bridge is open to traffic.” and “The bridge is not open to traffic.” Ask **Is the bridge open to traffic?** The result is disputed. Deselect the first file and ask again to see the refutation. Automated tests cover this case.
 
@@ -46,7 +62,7 @@ The field groups normalized embeddings by spherical clustering. Distance from a 
 
 ## Fact lookup pipeline
 
-1. PDF.js extracts text by page. A sentence filter skips some tables, formulas, very short fragments and long spans. Scanned images need OCR first.
+1. The shared parser reads documents by page or section. Sentence segmentation retains short entries, URLs and table text. Long spans split into bounded chunks. Scanned images need OCR first.
 2. MiniLM embeds passages and the question. Cosine similarity and weighted lexical overlap produce a shortlist of 32. An MS MARCO cross-encoder reranks question–passage pairs.
 3. DistilBERT extracts candidate spans from up to five relevant passages. The engine checks that the span occurs in the passage and preserves common numeric qualifiers. Simple English templates turn the question and answer into a hypothesis.
 4. A separate DeBERTa model checks that hypothesis against up to ten original passages. Low relevance and uncertain judgments contribute zero. The scoring kernel caps votes per file digest and reports support and contradiction separately. Select **Verification details** to check the exact hypothesis. Select a passage to see all three model scores.

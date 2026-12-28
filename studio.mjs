@@ -33,7 +33,7 @@ if (demo)
   }
 for (const f of process.argv.slice(2).filter((x) => x !== "--dart"))
   await add(path.basename(f), fs.readFileSync(f));
-const port = Number(process.env.PORT || 8792);
+const port = Number(process.env.PORT || 8793);
 const host = "127.0.0.1:" + port,
   token = randomUUID();
 const files = {

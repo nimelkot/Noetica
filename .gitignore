@@ -5,3 +5,8 @@ node_modules/
 models/
 .local/
 .cache/
+
+.wrangler/
+.dev.vars
+.env.*
+connectors.json

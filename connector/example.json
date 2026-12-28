@@ -1,0 +1,65 @@
+{
+  "query": "Which earthquakes near Fry, Greece had similar depths?",
+  "evidence": [
+    {
+      "source": "USGS • us7000u8ww",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8ww",
+      "text": "31 km WNW of Fry, Greece · M4.9 · 10 km deep · 2026-12-27T22:30:36.739Z"
+    },
+    {
+      "source": "USGS • us7000u8wt",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wt",
+      "text": "31 km SW of Ashkāsham, Afghanistan · M5 · 223.919 km deep · 2026-12-27T22:11:38.834Z"
+    },
+    {
+      "source": "USGS • us7000u8wr",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wr",
+      "text": "43 km NW of Fry, Greece · M5.3 · 10 km deep · 2026-12-27T22:04:06.382Z"
+    },
+    {
+      "source": "USGS • us7000u8wl",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wl",
+      "text": "234 km WSW of Kavieng, Papua New Guinea · M5.8 · 10 km deep · 2026-12-27T21:43:33.640Z"
+    },
+    {
+      "source": "USGS • us7000u8wk",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wk",
+      "text": "133 km SW of Merizo Village, Guam · M5.1 · 35 km deep · 2026-12-27T21:40:07.858Z"
+    },
+    {
+      "source": "USGS • us7000u8wj",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wj",
+      "text": "211 km SE of Lorengau, Papua New Guinea · M5.8 · 10 km deep · 2026-12-27T21:29:19.544Z"
+    },
+    {
+      "source": "USGS • us7000u8wi",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wi",
+      "text": "36 km WNW of Fry, Greece · M4.9 · 10 km deep · 2026-12-27T21:06:45.110Z"
+    },
+    {
+      "source": "USGS • us7000u8wa",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8wa",
+      "text": "Banda Sea · M4.7 · 177.272 km deep · 2026-12-27T20:32:58.193Z"
+    },
+    {
+      "source": "USGS • us7000u8uh",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8uh",
+      "text": "68 km ESE of Maleyevsk, Kazakhstan · M4.5 · 29.806 km deep · 2026-12-27T13:59:07.547Z"
+    },
+    {
+      "source": "USGS • us7000u8tp",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tp",
+      "text": "47 km NNE of Chamba, India · M4.9 · 10 km deep · 2026-12-27T12:29:03.508Z"
+    },
+    {
+      "source": "USGS • us7000u8tj",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tj",
+      "text": "Reykjanes Ridge · M5 · 10 km deep · 2026-12-27T11:47:22.498Z"
+    },
+    {
+      "source": "USGS • us7000u8tg",
+      "locator": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u8tg",
+      "text": "Reykjanes Ridge · M4.7 · 10 km deep · 2026-12-27T11:27:48.593Z"
+    }
+  ]
+}
