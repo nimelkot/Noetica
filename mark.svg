@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-<title>Noetica • two folded pages converge into an N</title>
-<defs>
-<linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdb93"/><stop offset="1" stop-color="#ff717c"/></linearGradient>
-<linearGradient id="ink" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ff8e99"/><stop offset=".58" stop-color="#cb83ff"/><stop offset="1" stop-color="#8884ff"/></linearGradient>
-</defs>
-<path fill="url(#ink)" d="M4 43V14Q4 10 8 8L16 4V34Q16 37 12 39Z"/>
-<path fill="url(#sun)" d="M16 4 32 23V44L16 25Z"/>
-<path fill="url(#ink)" d="M32 44V14Q32 11 36 9L44 5V34Q44 38 40 40Z"/>
-<path d="M16 25 4 43l8-4q4-2 4-5Z" fill="#773ab2" opacity=".58"/>
-<path d="M32 23 44 5l-8 4q-4 2-4 5Z" fill="#fdd9ff" opacity=".34"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Noetica — three fields around a shared focus</title>
+  <defs>
+    <linearGradient id="apricot" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffdb93"/><stop offset="1" stop-color="#ff717c"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff8e99"/><stop offset="1" stop-color="#cb83ff"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#cb83ff"/><stop offset="1" stop-color="#8884ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#apricot)" d="M11 13C18 0 30 -1 38 8C40 10 41 12 41 14C32 9 22 11 15 16C12 18 9 16 11 13Z"/>
+  <path fill="url(#coral)" transform="rotate(120 24 24)" d="M11 13C18 0 30 -1 38 8C40 10 41 12 41 14C32 9 22 11 15 16C12 18 9 16 11 13Z"/>
+  <path fill="url(#violet)" transform="rotate(240 24 24)" d="M11 13C18 0 30 -1 38 8C40 10 41 12 41 14C32 9 22 11 15 16C12 18 9 16 11 13Z"/>
+  <circle cx="24" cy="24" r="5.6" fill="#ffdb93"/>
 </svg>

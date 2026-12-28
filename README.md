@@ -40,7 +40,7 @@ Try asking how the measurements evolved, which instruments contributed to the fi
 
 ## Read the field
 
-The apricot and violet N folds two pages into one mark. In the workspace each dot represents a passage. Drag to pan and use the wheel to zoom. Click a label for its nearest passages, or select a dot to inspect its text, page, normalized character offset and source digest.
+Three curved fields in apricot, coral and violet frame a single point, representing separate sources converging on one finding. In the workspace each dot represents a passage. Drag to pan and use the wheel to zoom. Click a label for its nearest passages, or select a dot to inspect its text, page, normalized character offset and source digest.
 
 The field groups normalized embeddings by spherical clustering. Distance from a cluster center encodes similarity rank within that cluster. Angles and the relative positions of clusters are for layout. Contours are visual guides. The percentage is the highest hybrid retrieval score in that cluster. Queries change point emphasis, cluster size and the highlighted evidence. In synthesis, links connect related passages across documents. In fact lookup, paths show co-retrieval.
 
