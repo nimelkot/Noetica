@@ -5,7 +5,7 @@ function choose(local) {
   $("#guide").textContent = local
     ? "Download and unzip Noetica. With Node 24 installed, run npm ci inside the connector folder. Replace the example path in your agent’s MCP settings."
     : "Add this URL as a Streamable HTTP server in your MCP client.";
-  $("code").textContent = local
+  $("pre code").textContent = local
     ? JSON.stringify(
         {
           mcpServers: {
@@ -24,7 +24,7 @@ function choose(local) {
     : (location.hostname === "127.0.0.1"
         ? "Local preview only. Use a client on this device. "
         : "") +
-      "Remote mode maps submitted excerpts only. Never send credentials.";
+      "Free includes map_context. For compare_claims, add your Pro key as an Authorization Bearer token. Only share approved evidence.";
   $("#copy").textContent = local ? "Copy configuration" : "Copy endpoint";
 }
 choose(true);
@@ -32,97 +32,356 @@ $("#local").onclick = () => choose(true);
 $("#web").onclick = () => choose(false);
 $("#copy").onclick = async () => {
   try {
-    await navigator.clipboard.writeText($("code").textContent);
+    await navigator.clipboard.writeText($("pre code").textContent);
     $("#copy").textContent = "Copied ✓";
   } catch {
     $("#copy").textContent = "Select and copy manually";
   }
 };
-fetch("/billing")
-  .then((r) => r.json())
-  .then(({ enabled, test }) => {
-    if (enabled && test) {
-      $("#pay").href = "/checkout";
-      $("#pay").textContent = "Test checkout ↗";
+const items = [
+  [
+    "Original target",
+    "The original target for the trail guide release was May 14. This was a planning date for both editions.",
+    "Confluence · guide plan",
+  ],
+  [
+    "Map review",
+    "The map review moved to May 21. Approval depends on a corrected legend.",
+    "Jira · MAP–42",
+  ],
+  [
+    "Regional releases",
+    "The current release date for West is May 21. The release date for East is May 28.",
+    "Snowflake · release table",
+  ],
+  [
+    "Cover proof",
+    "The West edition cover proof shows the lake at sunset. The design team approved the artwork.",
+    "SharePoint · cover proof",
+  ],
+  [
+    "Editor’s email",
+    "Please hold the map until the legend is corrected. A missing trail symbol could delay approval.",
+    "Email · editor",
+  ],
+  [
+    "East edition",
+    "The East edition release is booked for May 28.",
+    "Calendar · release",
+  ],
+  [
+    "Team chat",
+    "The map legend still needs a fix. One trail symbol is missing.",
+    "Chat · design",
+  ],
+  [
+    "Which date is right?",
+    "The original target was May 14 [1]. The current release table lists May 21 for West and May 28 for East [3]. The calendar confirms the East date [6]. The map review is also May 21 [2]. It doesn’t confirm approval.",
+  ],
+];
+let current = 0;
+function source(n, label) {
+  const b = document.createElement("button");
+  b.textContent = label || "[" + (n + 1) + "] " + items[n][2];
+  b.onclick = () => inspect(n);
+  return b;
+}
+function inspect(i) {
+  current = i;
+  $("#topic").textContent = items[i][0];
+  $("#detail").textContent = items[i][1];
+  $("#refs").replaceChildren();
+  if (i === 7) for (const n of [0, 1, 2, 5]) $("#refs").append(source(n));
+  else $("#refs").textContent = "[" + (i + 1) + "] " + items[i][2];
+  $("#next").textContent = i === 7 ? "Read the plan" : "Compare dates";
+  if (!$("dialog").open) $("dialog").showModal();
+}
+$(".close").onclick = () => $("dialog").close();
+$("dialog").onclick = (e) => {
+  const r = $("dialog").getBoundingClientRect();
+  if (
+    e.target === $("dialog") &&
+    (e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom)
+  )
+    $("dialog").close();
+};
+$("#next").onclick = () => inspect(current === 7 ? 0 : 7);
+document
+  .querySelectorAll(".clip")
+  .forEach((b) => (b.onclick = () => inspect(Number(b.dataset.item))));
+const prompts = [...document.querySelectorAll(".questions button")];
+const examples = [
+  {
+    label: "West edition",
+    facts: [["release date", "May 21", 2]],
+    more: [],
+    read: "The release table gives an exact answer [3]. A schema lookup avoids distraction from the cover proof.",
+    note: "West appears in the release table [3] and the cover proof [4]. Only the table gives the date.",
+  },
+  {
+    label: "Map",
+    facts: [],
+    more: [
+      ["review", "May 21", 1],
+      ["blocked by", "Legend fix", 4],
+      ["issue", "Missing symbol", 6],
+    ],
+    read: "The expanded schema can now represent this dependency.",
+    note: "The editor puts approval on hold [5]. Chat identifies a missing symbol [7], and the review ticket calls for a correction [2]. A delay is possible, not confirmed.",
+  },
+  {
+    label: "Trail guide",
+    facts: [
+      ["West release", "May 21", 2],
+      ["East release", "May 28", 2],
+    ],
+    more: [
+      ["target", "May 14", 0],
+      ["review", "May 21", 1],
+    ],
+    read: "The schema separates the two editions.",
+    note: "The plan records a target [1], the ticket records a review [2], and the table lists two release dates [3]. Each date has a different scope.",
+  },
+];
+let selected = 0,
+  request = 0;
+const evidence = items
+  .slice(0, 7)
+  .map(([source, text, locator]) => ({ source, text, locator }));
+function schemaView() {
+  const x = examples[selected],
+    expanded = $("#extend").checked;
+  const facts = expanded ? [...x.facts, ...x.more] : x.facts;
+  const t = $("#tree");
+  t.replaceChildren();
+  const root = document.createElement("strong");
+  root.textContent = x.label;
+  t.append(root);
+  if (!facts.length) {
+    const hint = document.createElement("div");
+    hint.textContent = "No blocker relation defined";
+    t.append(hint);
+  }
+  for (const [relation, value, n] of facts) {
+    const line = document.createElement("div"),
+      r = document.createElement("span");
+    r.textContent = relation;
+    line.append(r, source(n, value + " [" + (n + 1) + "]"));
+    t.append(line);
+  }
+  $("#formal").textContent = !facts.length
+    ? "The base schema only models release dates by edition. Add the missing relations to query review blockers."
+    : x.read +
+      (selected === 2
+        ? expanded
+          ? " Planning and review dates are also modeled."
+          : " Target and review dates are outside this schema."
+        : "");
+}
+function plot(rows) {
+  const area = $("#field");
+  area.replaceChildren();
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 420 218");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const pos = [
+    [210, 112],
+    [94, 61],
+    [321, 53],
+    [320, 162],
+    [92, 167],
+    [206, 26],
+    [206, 197],
+  ];
+  rows.forEach((r, i) => {
+    const [x, y] = pos[i],
+      n = Number(r.id.slice(1)) - 1;
+    const b = source(
+      n,
+      "[" +
+        (n + 1) +
+        "] " +
+        ["Plan", "Review", "Releases", "Cover", "Email", "Calendar", "Chat"][n],
+    );
+    b.style.left = x / 4.2 + "%";
+    b.style.top = y / 2.18 + "%";
+    b.className = i === 0 ? "focus" : r.score ? "related" : "other";
+    b.title = items[n][1];
+    area.append(b);
+    if (i && r.score) {
+      const edge = document.createElementNS(svg.namespaceURI, "path");
+      edge.setAttribute("d", "M210 112 Q" + x + " 110 " + x + " " + y);
+      edge.setAttribute("fill", "none");
+      edge.setAttribute("stroke", "#7250b4");
+      edge.setAttribute("stroke-width", 1 + (2 * r.score) / rows[0].score);
+      svg.append(edge);
     }
   });
-const canvas = $("canvas"),
-  ctx = canvas.getContext("2d");
-function draw() {
-  const w = canvas.clientWidth,
-    h = canvas.clientHeight,
-    d = Math.min(2, devicePixelRatio);
-  canvas.width = w * d;
-  canvas.height = h * d;
-  ctx.scale((d * w) / 640, (d * h) / 640);
-  let seed = 133;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let j = 0; j < 1700; j++) {
-    const a = rand() * 6.28,
-      r = 300 * Math.sqrt(rand());
-    ctx.fillStyle = "rgba(203,182,255," + 0.45 * rand() + ")";
-    ctx.fillRect(320 + r * Math.sin(a), 320 + r * Math.cos(a), 1.3, 1.3);
-  }
-  ctx.globalCompositeOperation = "lighter";
-  for (const [x, y, k, color] of [
-    [260, 254, -0.7, "131,99,255"],
-    [389, 289, 0.63, "245,128,82"],
-    [316, 395, 2.85, "164,88,215"],
-  ]) {
-    let glow = ctx.createRadialGradient(x, y, 0, x, y, 195);
-    glow.addColorStop(0, "rgba(" + color + ",.27)");
-    glow.addColorStop(1, "transparent");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 640, 640);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(k);
-    for (let i = 0; i < 44; i++) {
-      ctx.beginPath();
-      for (let j = 0; j <= 180; j++) {
-        const t = (j * Math.PI) / 90,
-          r =
-            (14 + i * 4.6) *
-            (1 +
-              0.115 * Math.sin(3 * t + i * 0.04) +
-              0.065 * Math.cos(2 * t + i * 0.065));
-        ctx.lineTo(0.86 * r * Math.cos(t), 1.22 * r * Math.sin(t));
-      }
-      ctx.strokeStyle = "rgba(" + color + "," + (0.74 - i * 0.015) + ")";
-      ctx.lineWidth = 1.15;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  for (const [x, y] of [
-    [205, 160],
-    [506, 224],
-    [352, 493],
-    [122, 384],
-    [538, 378],
-    [260, 254],
-    [389, 289],
-    [316, 395],
-  ]) {
-    ctx.strokeStyle = "#fce7ff77";
-    ctx.setLineDash([2, 5]);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(321, 314);
-    ctx.stroke();
-  }
-  for (const [x, y, r] of [
-    [260, 254, 5],
-    [389, 289, 5],
-    [316, 395, 5],
-    [321, 314, 9],
-  ]) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 7);
-    ctx.fillStyle = "#fff";
-    ctx.shadowColor = "#ebacfd";
-    ctx.shadowBlur = 22;
-    ctx.fill();
+  area.prepend(svg);
+}
+async function compareViews(i) {
+  selected = i;
+  const turn = ++request;
+  prompts.forEach((b, n) => b.setAttribute("aria-pressed", i === n));
+  schemaView();
+  $("#ranking").textContent = "Mapping sample passages…";
+  $("#finding").replaceChildren();
+  $("#field").replaceChildren();
+  try {
+    const query =
+      prompts[i].textContent +
+      (i === 2 ? " release dates review target May" : "");
+    const res = await fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: turn,
+        method: "tools/call",
+        params: { name: "map_context", arguments: { query, evidence } },
+      }),
+    });
+    const { rows } = JSON.parse((await res.json()).result.content[0].text);
+    if (turn !== request) return;
+    plot(rows);
+    $("#ranking").textContent =
+      "Top match · " +
+      rows[0].source +
+      "   /   " +
+      rows.filter((r) => r.score).length +
+      " of 7 share query terms";
+    const note = $("#finding");
+    for (const part of examples[i].note.split(/(\[\d\])/))
+      note.append(
+        part.startsWith("[") ? source(Number(part[1]) - 1, part) : part,
+      );
+  } catch {
+    if (turn === request)
+      $("#ranking").textContent =
+        "Mapping unavailable. Select a question to retry.";
   }
 }
-new ResizeObserver(draw).observe(canvas);
+prompts.forEach((b, i) => (b.onclick = () => compareViews(i)));
+$("#extend").onchange = schemaView;
+compareViews(0);
+
+const hex = (b) =>
+  Array.from(new Uint8Array(b), (n) => n.toString(16).padStart(2, "0")).join(
+    "",
+  );
+const pay = $("#pay"),
+  statusText = $("#status");
+const token = () => localStorage.getItem("noetica-sandbox");
+pay.onclick = async () => {
+  if (pay.dataset.active) {
+    await runDemo();
+    return;
+  }
+  try {
+    if (!token())
+      localStorage.setItem(
+        "noetica-sandbox",
+        "noe_test_" + hex(crypto.getRandomValues(new Uint8Array(32))),
+      );
+    const ref = hex(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token())),
+    );
+    location.assign("/checkout?ref=" + ref);
+  } catch {
+    statusText.textContent = "Enable browser storage to retain the test key.";
+  }
+};
+async function runDemo() {
+  const claims = ["May 14", "May 21"].map((value, i) => ({
+    topic: "Launch",
+    scope: "West guide",
+    value,
+    source: i ? "Warehouse" : "Original plan",
+    locator: i ? "US row" : "§2",
+  }));
+  const r = await fetch("/mcp", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "compare_claims", arguments: { claims } },
+    }),
+  });
+  const data = await r.json();
+  if (!data.result) return refresh();
+  const group = JSON.parse(data.result.content[0].text)[0];
+  statusText.textContent =
+    "Pro sample · " +
+    group.topic +
+    " / " +
+    group.scope +
+    " — " +
+    group.variants
+      .map(
+        (v) =>
+          v.value +
+          " [" +
+          v.citations[0].source +
+          ", " +
+          v.citations[0].locator +
+          "]",
+      )
+      .join(" vs. ");
+}
+let retries = 0;
+async function refresh() {
+  try {
+    const { ready } = await (await fetch("/billing")).json();
+    if (!ready) {
+      pay.textContent = "Sandbox offline";
+      return;
+    }
+    const active =
+      token() &&
+      (
+        await (
+          await fetch("/access", {
+            headers: { Authorization: "Bearer " + token() },
+          })
+        ).json()
+      ).pro;
+    $("#check").hidden = !token();
+    $("#key").hidden = !active;
+    pay.disabled = false;
+    pay.dataset.active = active ? "yes" : "";
+    pay.textContent = active ? "Test Pro comparison" : "Try sandbox";
+    statusText.textContent = active
+      ? "Pro active. Add the key to your MCP client as a Bearer token. Keep a private copy before clearing browser storage."
+      : token()
+        ? "No active subscription found for this browser."
+        : "Your access key stays in this browser.";
+    if (
+      token() &&
+      !active &&
+      location.search.includes("checkout=complete") &&
+      retries++ < 10
+    ) {
+      statusText.textContent = "Checking Stripe confirmation…";
+      pay.disabled = true;
+      setTimeout(refresh, 2000);
+    }
+  } catch {
+    pay.textContent = "Unavailable";
+    statusText.textContent = "Unable to check access. Reload to try again.";
+  }
+}
+$("#key").onclick = async () => {
+  await navigator.clipboard.writeText(token());
+  $("#key").textContent = "Private key copied";
+};
+$("#check").onclick = refresh;
+refresh();

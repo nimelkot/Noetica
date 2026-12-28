@@ -10,3 +10,5 @@ models/
 .dev.vars
 .env.*
 connectors.json
+
+.local-deploy.json

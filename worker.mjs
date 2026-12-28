@@ -1,17 +1,14 @@
+import { billing, webhook, pro, compare, compareTool } from "./billing.mjs";
 import { map, schema } from "./connector/field.mjs";
 const reply = (body, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export default {
   async fetch(req, env = {}) {
     const url = new URL(req.url);
-    const link = env.STRIPE_PAYMENT_LINK || "";
-    const enabled = /^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9_-]+$/.test(link);
-    if (url.pathname === "/billing")
-      return reply({ enabled, test: enabled && link.includes("/test_") });
-    if (url.pathname === "/checkout")
-      return enabled
-        ? Response.redirect(link, 303)
-        : reply({ error: "Checkout offline" }, 503);
+    if (url.pathname === "/stripe/webhook") return webhook(req, env);
+    if (url.pathname === "/billing" || url.pathname === "/checkout")
+      return billing(req, env, url.pathname);
+    if (url.pathname === "/access") return reply({ pro: await pro(req, env) });
     if (url.pathname !== "/mcp")
       return new Response("Not found", { status: 404 });
     if (req.headers.has("origin") && req.headers.get("origin") !== url.origin)
@@ -64,6 +61,7 @@ export default {
       case "tools/list":
         return ok({
           tools: [
+            ...((await pro(req, env)) ? [compareTool] : []),
             {
               name: "map_context",
               description:
@@ -74,6 +72,22 @@ export default {
           ],
         });
       case "tools/call":
+        if (params?.name === "compare_claims") {
+          if (!(await pro(req, env)))
+            return error(-32003, "Active sandbox Pro key required");
+          try {
+            return ok({
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify(compare(params.arguments)),
+                },
+              ],
+            });
+          } catch {
+            return error(-32602, "Invalid claims");
+          }
+        }
         if (params?.name !== "map_context")
           return error(-32602, "Unknown tool");
         try {

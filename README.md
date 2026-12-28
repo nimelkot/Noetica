@@ -12,13 +12,29 @@ Use Node 24. Run `npm ci --prefix connector` at the repository root. Launch `nod
 
 Run `node --test connector/test.mjs` for the connector suite. Set NOETICA_MODELS=1 to include the local model checks after installing the optional workspace below. Run `node example.mjs` to rebuild the example.
 
-## Hosting and checkout
+## Live site and remote MCP
 
-The website and stateless /mcp endpoint share a [Cloudflare Worker](https://developers.cloudflare.com/workers/platform/pricing/). From the root, use `npx wrangler deploy --dry-run` to inspect the bundle, then `npx wrangler deploy` with your Cloudflare account. The Connect section derives the Streamable HTTP URL from the site origin. Review usage before upgrading the free plan. Apply per-client limits before opening high-volume access.
+[Website](https://noetica-context.noetica.workers.dev/) · [Interactive comparison](https://noetica-context.noetica.workers.dev/#compare) · [Connect](https://noetica-context.noetica.workers.dev/#connect)
 
-Remote mode offers only map_context. It receives submitted excerpts over HTTP, processes up to 96 KiB per request and sets no-store. No application database, file access, account system or server-side connector configuration is used. The endpoint is public. Use local mode for confidential material. Consider client, hosting and model-provider logs.
+Use `https://noetica-context.noetica.workers.dev/mcp` as a Streamable HTTP endpoint. The free map_context tool ranks submitted excerpts and links common terms. Only submit evidence approved for remote processing. The application does not persist passages. The 96 KiB limit applies to each MCP request. Consider client, hosting and model-provider logs.
 
-To preview Pro, create a Stripe sandbox [Payment Link](https://docs.stripe.com/payment-links/create) for a $10 USD monthly subscription. Set STRIPE_PAYMENT_LINK to its test URL using `npx wrangler secret put STRIPE_PAYMENT_LINK` or an ignored .env with `node --env-file=.env preview.mjs`. The public UI shows test checkout only. No live billing, entitlements or webhook processing are enabled.
+The comparison uses a fictional trail guide, seven records and a deliberately small set of prewritten relations. Click a question, inspect citations and enable the additional relations. The field calls map_context on the same sample passages. The date question adds release, review, target and May as search terms. Interpretations are authored examples. This demonstrates the difference between extracting a known relationship and exploring free text. It is not an accuracy or speed benchmark against a production ontology. See [OWL 2](https://www.w3.org/TR/owl2-primer/) and [PROV-O](https://www.w3.org/TR/prov-o/) for formal modeling and provenance.
+
+## Sandbox Pro
+
+At Pricing, choose Try sandbox. Use only [Stripe test data](https://docs.stripe.com/testing). Finish checkout in the same browser. After Stripe confirms the subscription, try the comparison and copy the private key to your MCP client as an Authorization header with value `Bearer YOUR_KEY`. The compare_claims tool takes 2–100 claims with topic, scope, value, source and locator. It groups identical topics and scopes, preserves citations and flags distinct literal values for review. Normalize dates and units before comparing.
+
+The random key is local to the browser profile. Treat it as a secret. Clearing browser storage loses access unless you saved the key for use in a client. No account recovery or live billing is enabled. Cloudflare D1 stores the hashed reference, Stripe customer and subscription IDs, status flags and timing. A signed paid Checkout session from the configured link and an active matching subscription with the configured price are both required. Cancellation revokes the tool, and access expires at the end of the confirmed period unless renewed.
+
+### Self-hosting
+
+Use Node 24 and Wrangler. The checked-in wrangler.jsonc deploys a free-only instance. Use a separate ignored .local-deploy.json for your own bindings and sandbox identifiers. Never commit signing secrets or keys.
+
+1. Copy the config as strict JSON, choose a Worker name and create a D1 database with `npx wrangler d1 create noetica-sandbox-access`. Add its d1_databases binding named DB. Run `npx wrangler d1 execute DB --remote --file=billing.sql --config .local-deploy.json`.
+2. Set vars STRIPE_PAYMENT_LINK (test URL), PRO_LINK_ID and PRO_PRICE_ID from your sandbox $10/month payment link. Run `npx wrangler deploy --config .local-deploy.json`.
+3. Set Stripe’s after-completion redirect to your origin plus `/?checkout=complete#pricing`. Configure a sandbox snapshot webhook at `/stripe/webhook` for checkout.session.completed, checkout.session.async_payment_succeeded and customer.subscription.created, updated and deleted. Use `npx wrangler secret put STRIPE_WEBHOOK_SECRET --config .local-deploy.json` for the endpoint signing secret.
+4. Test with `node --test billing.test.mjs connector/test.mjs`. Monitor webhook failures and apply usage limits before broad distribution. The preview server does not supply a D1 binding.
+
 
 ## Optional local AI studio
 
