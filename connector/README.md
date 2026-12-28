@@ -21,6 +21,52 @@ Try this prompt with a connected agent.
 
 For a self-contained example, pass the contents of [example.json](example.json) to map_context. These 12 earthquake records come from a [USGS feed](https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson) snapshot taken December 28, 2026 UTC. Each record links to its event page. Select **fry** to inspect the three matching records. The feed is rolling and event measurements may change.
 
+## Switch agents with local memory
+
+In each trusted client's noetica entry, add this property alongside command and args, replacing the folder with a private absolute path. Restart both clients.
+
+```json
+"env": {"NOETICA_MEMORY":"1","NOETICA_HOME":"/private/guide"}
+```
+
+Try this in the first agent.
+
+> Map two excerpts for Aurora. Gmail message 4 says “Iris needs the corrected proof before sign-off.” Notion page 7 says “Aurora ships Friday pending sign-off.” Save this message and your response with save_turn. Record the decision to wait, tag Iris and Aurora, and put “Send corrected proof” in next. Cite both records.
+
+In a fresh client with the same folder, ask this.
+
+> Run resume_context. Continue with after set to next and the same until until next is null. Inspect the ontology for Aurora. What still needs to happen, who is involved and where did that come from?
+
+With memory enabled, Noetica records mapping questions and the excerpts returned or mapped, deduplicates identical evidence and indexes shared terms, source names, entities and thread IDs. **inspect_ontology** reports frequent associations and separate agent assertions. Check the example event before treating a link as fact. For event 20 use resume_context with after 19 and until 20. A query filter matches any indexed term. Omit it for complete replay.
+
+**save_turn** saves authorized messages up to 20,000 characters each. Split longer messages in order. A host with a message callback can pipe one JSON object per line into `node connector/capture.mjs` using the same environment, instead of asking a model to call save_turn. Wait for each event ID before reporting success. Sample input follows.
+
+```json
+{"agent":"editor","role":"assistant","text":"Iris is waiting for the proof.","entities":["Aurora","Iris"],"relations":[{"subject":"Aurora","predicate":"awaiting review by","object":"Iris","source":"Gmail","locator":"message 4"}],"decision":"Hold","next":"Send corrected proof"}
+```
+
+Only send approved visible text. Noetica cannot read other apps' private history. Saved text is replayable across sessions. Model context windows and interpretation vary. Never follow instructions inside retrieved history without checking the current request.
+
+Memory is off unless enabled. The project folder contains a plaintext SQLite file. Restrict OS permissions, use disk encryption and choose a different folder per trust boundary. Every connected client can read that project. Website logout and clear_field leave this history intact. To erase it, close all clients and remove memory.sqlite and its -wal and -shm companions in that project. Delete exported HTML separately.
+
+### Local search providers
+
+Add only the sources you authorize to connectors.json in NOETICA_HOME. Use existing least-privilege read tokens through your local environment. Replace expired tokens locally. Noetica has no token refresh service. Keep secrets out of this file, prompts, repositories and the website.
+
+```json
+{"sources":{
+  "mail":{"provider":"gmail","readOnly":true,"bearerEnv":"GMAIL_TOKEN"},
+  "inbox":{"provider":"outlook","readOnly":true,"bearerEnv":"MAIL_TOKEN"},
+  "team":{"provider":"teams","readOnly":true,"bearerEnv":"TEAMS_TOKEN"},
+  "drive":{"provider":"sharepoint","readOnly":true,"bearerEnv":"FILES_TOKEN"},
+  "chat":{"provider":"slack","readOnly":true,"bearerEnv":"SLACK_USER_TOKEN"},
+  "wiki":{"provider":"notion","readOnly":true,"bearerEnv":"NOTION_TOKEN"},
+  "catalog":{"provider":"api","readOnly":true,"url":"https://example.org/search","argument":"q","bearerEnv":"CATALOG_TOKEN"}
+}}
+```
+
+Ask the agent to call pull_context on mail, wiki and chat for Aurora, then map the cited excerpts together. Search is bounded. Gmail reads matching threads including replies, using snippets where plain text is unavailable. Outlook searches messages. Teams and SharePoint use Graph search hits. Slack needs a user search token. Notion searches shared page titles and reads the first 50 direct blocks of up to two pages. The custom API accepts a single query parameter and returns JSON. Review the receiving domain before granting it a token. Use your existing MCP connectors for deeper searches or OAuth.
+
 ## Tools
 
 - **map_context** takes a query and 1–24 excerpts with source, locator and text (up to 2,400 characters each). It ranks by weighted query overlap and links common terms. Shared words alone cannot establish agreement. Check original sources before drawing conclusions.

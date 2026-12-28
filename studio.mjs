@@ -39,6 +39,7 @@ const host = "127.0.0.1:" + port,
 const files = {
   "/": "index.html",
   "/theme.js": "site/theme.js",
+  "/fonts.css": "site/fonts.css",
   "/theme.css": "site/theme.css",
   "/studio.js": "studio.js",
   "/studio.css": "studio.css",
@@ -49,7 +50,7 @@ createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'",
+    "default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'",
   );
   res.setHeader("X-Content-Type-Options", "nosniff");
   const send = (data, status = 200) => {

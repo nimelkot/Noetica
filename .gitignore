@@ -12,3 +12,4 @@ models/
 connectors.json
 
 .local-deploy.json
+*.sqlite*

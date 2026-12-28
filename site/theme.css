@@ -5,10 +5,10 @@
   color-scheme: dark;
 }
 .wordmark {
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-weight: 700;
-  font-size: 28px;
-  letter-spacing: -0.055em;
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.045em;
   line-height: 1;
   color: inherit;
 }

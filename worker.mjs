@@ -5,6 +5,8 @@ const reply = (body, status = 200) =>
 export default {
   async fetch(req, env = {}) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith("/account/"))
+      return (await import("./web/accounts.mjs")).account(req, env);
     if (url.pathname === "/stripe/webhook") return webhook(req, env);
     if (url.pathname === "/billing" || url.pathname === "/checkout")
       return billing(req, env, url.pathname);

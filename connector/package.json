@@ -13,10 +13,12 @@
     "field.mjs",
     "view.html",
     "parse.mjs",
-    "example.json"
+    "example.json",
+    "memory.mjs", "turn.mjs", "capture.mjs",
+    "integrations.mjs"
   ],
   "scripts": {
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs continuity.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

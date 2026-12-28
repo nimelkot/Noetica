@@ -1,0 +1,5 @@
+{
+  "google": {"issuer":"https://accounts.google.com","clientIdEnv":"GOOGLE_CLIENT_ID","secretEnv":"GOOGLE_CLIENT_SECRET","callback":"/account/callback/google"},
+  "microsoft": {"issuer":"https://login.microsoftonline.com/REPLACE_WITH_TENANT_ID/v2.0","clientIdEnv":"MICROSOFT_CLIENT_ID","secretEnv":"MICROSOFT_CLIENT_SECRET","callback":"/account/callback/microsoft"},
+  "sso": {"issuer":"https://sso.example.com","clientIdEnv":"SSO_CLIENT_ID","secretEnv":"SSO_CLIENT_SECRET","callback":"/account/callback/sso"}
+}

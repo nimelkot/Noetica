@@ -1,9 +1,10 @@
+let paths = {};
 const $ = (s) => document.querySelector(s);
 function choose(local) {
   $("#local").setAttribute("aria-pressed", local);
   $("#web").setAttribute("aria-pressed", !local);
   $("#guide").textContent = local
-    ? "Download and unzip Noetica. With Node 24 installed, run npm ci inside the connector folder. Replace the example path in your agent’s MCP settings."
+    ? "Download and unzip Noetica. With Node 24 installed, run npm ci inside the connector folder. Replace both example paths in your agent’s MCP settings."
     : "Add this URL as a Streamable HTTP server in your MCP client.";
   $("pre code").textContent = local
     ? JSON.stringify(
@@ -11,7 +12,14 @@ function choose(local) {
           mcpServers: {
             noetica: {
               command: "node",
-              args: ["/absolute/path/to/Noetica/connector/index.mjs"],
+              env: {
+                NOETICA_MEMORY: "1",
+                NOETICA_HOME:
+                  paths.folder || "/absolute/private/project-memory",
+              },
+              args: [
+                paths.file || "/absolute/path/to/Noetica/connector/index.mjs",
+              ],
             },
           },
         },
@@ -20,7 +28,7 @@ function choose(local) {
       )
     : location.origin + "/mcp";
   $("#hint").textContent = local
-    ? "Restart the agent and ask it to list Noetica tools. Keep connection settings on this device."
+    ? "This config saves mapped and retrieved evidence on disk. Only share the folder with trusted clients. Remove NOETICA_MEMORY to turn off persistence."
     : (location.hostname === "127.0.0.1"
         ? "Local preview only. Use a client on this device. "
         : "") +
@@ -74,7 +82,7 @@ const records = [
   },
   {
     title: "Editor’s email",
-    source: "Email",
+    source: "Gmail",
     locator: "Editorial · Map proof · Hold requested",
     text: "Please hold the map proof until the legend is corrected. The missing trail symbol could delay approval. Send me the revised page for sign-off.",
     note: "The editor identifies a dependency but gives no revised publication date.",
@@ -102,9 +110,7 @@ const items = records.map((r) => [
   r.text,
   r.source + " · " + r.locator,
 ]);
-const reader = $("#reader"),
-  cards = [...document.querySelectorAll(".clip")],
-  narrow = matchMedia("(max-width:700px)");
+const reader = $("#reader");
 let origin = null,
   current = -1;
 function source(n, label) {
@@ -116,17 +122,7 @@ function source(n, label) {
   return b;
 }
 function placeReader() {
-  if (!origin) return;
-  $(".intro").classList.remove("reading");
-  const card = origin.closest(".clip");
-  if (card) {
-    if (narrow.matches)
-      cards[Math.floor(Number(card.dataset.item) / 2) * 2 + 1].after(reader);
-    else {
-      $(".intro").classList.add("reading");
-      $(".copy-slot").append(reader);
-    }
-  } else origin.closest("article").append(reader);
+  if (origin) origin.closest("article").append(reader);
 }
 function closeReader() {
   if (!origin) return;
@@ -134,28 +130,19 @@ function closeReader() {
   origin = null;
   current = -1;
   reader.hidden = true;
-  $(".intro").classList.remove("reading");
-  cards.forEach((b) => b.setAttribute("aria-expanded", "false"));
+
+  last.setAttribute("aria-expanded", "false");
   last.focus({ preventScroll: true });
 }
 function inspect(i, trigger) {
   if (trigger && !reader.contains(trigger)) {
-    if (
-      (trigger === origin ||
-        (trigger.matches(".clip") && origin?.matches(".clip"))) &&
-      current === i
-    )
-      return closeReader();
+    if (trigger === origin && current === i) return closeReader();
+    origin?.setAttribute("aria-expanded", "false");
     origin = trigger;
   }
   current = i;
   placeReader();
-  cards.forEach((b) =>
-    b.setAttribute(
-      "aria-expanded",
-      String(origin.matches(".clip") && Number(b.dataset.item) === i),
-    ),
-  );
+  origin?.setAttribute("aria-expanded", "true");
   const record = records[i],
     body = $("#detail"),
     refs = $("#refs");
@@ -217,13 +204,6 @@ $(".close").onclick = closeReader;
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeReader();
 });
-narrow.addEventListener("change", placeReader);
-cards.forEach((b) => {
-  b.setAttribute("aria-controls", "reader");
-  b.setAttribute("aria-expanded", "false");
-  b.onclick = () => inspect(Number(b.dataset.item), b);
-});
-
 const prompts = [...document.querySelectorAll(".questions button")];
 const examples = [
   {
@@ -427,7 +407,7 @@ async function runDemo() {
     scope: "West guide",
     value,
     source: i ? "Warehouse" : "Original plan",
-    locator: i ? "US row" : "§2",
+    locator: i ? "West row" : "§2",
   }));
   const r = await fetch("/mcp", {
     method: "POST",
@@ -480,6 +460,9 @@ async function refresh() {
           })
         ).json()
       ).pro;
+    $("#plan").textContent = active
+      ? "This browser has Pro sandbox access."
+      : "This browser has Free access. Pro keys are device-specific.";
     $("#check").hidden = !token();
     $("#key").hidden = !active;
     pay.disabled = false;
@@ -512,65 +495,237 @@ $("#key").onclick = async () => {
 $("#check").onclick = refresh;
 refresh();
 
-// Keep the thread endpoints inside the illustrated objects as the layout changes.
-function connectCards() {
-  const svg = $(".thread"),
-    bounds = svg.getBoundingClientRect();
-  if (!bounds.width || !bounds.height) return;
-  const at = (selector, x = 0.5, y = 0.5) => {
-    const r = $(selector).getBoundingClientRect();
-    return [
-      ((r.left - bounds.left + x * r.width) * 1200) / bounds.width,
-      ((r.top - bounds.top + y * r.height) * 660) / bounds.height,
-    ];
-  };
-  const paths = [];
-  const mobile = matchMedia("(max-width:700px)").matches;
-  for (const side of [-1, 1]) {
-    const left = side < 0;
-    const [x, y] = at(".scout", left ? 0.28 : 0.68, 0.41);
-    const [a, b] = at(left ? ".paper" : ".ticket");
+const icons = [...document.querySelectorAll(".icon")];
+function wires() {
+  const box = $(".hero").getBoundingClientRect(),
+    title = $("h1 span").getBoundingClientRect(),
+    svg = $(".wires");
+  svg.replaceChildren();
+  icons.forEach((b, i) => {
+    const r = b.querySelector("svg").getBoundingClientRect(),
+      x = r.left + r.width / 2 - box.left,
+      y = r.top + r.height / 2 - box.top,
+      side = x < box.width / 2 ? -1 : 1;
+    const mobile = box.width <= 780;
+    const endX = box.width / 2 + side * title.width * (mobile ? 0.34 : 0.485),
+      endY = title.top - box.top + title.height * 0.42;
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    const gap = side * Math.min(box.width * 0.28, Math.abs(x - endX) * 0.8);
+    let d =
+      "M" +
+      [x, y] +
+      " C" +
+      [x - gap * 0.62, y, endX + gap * 0.62, endY, endX, endY];
     if (mobile) {
-      const edge = left ? 24 : 1176;
-      paths.push(
-        "M" +
-          [x, y] +
-          " C" +
-          [x + side * 180, y + 19, edge, y - 39, edge, y + 67] +
-          " S" +
-          [edge, b, a, b],
-      );
-      continue;
+      const edge = box.width * (side < 0 ? 0.045 : 0.955);
+      d =
+        y < box.height / 2
+          ? "M" + [x, y] + " C" + [x, y + 58, endX, endY - 82, endX, endY]
+          : "M" +
+            [x, y] +
+            " C" +
+            [edge, y - 42, edge, y + 15, edge, y - 87] +
+            " L" +
+            [edge, endY + 45] +
+            " Q" +
+            [edge, endY, endX, endY];
     }
-    const [u, v] = at(left ? ".mail img" : ".calendar");
-    const [p, q] = at(left ? ".photo" : ".chat");
-    const [m, n] = at(left ? ".table" : ".note");
-    const [cx, cy] = at(".scout", left ? 0.2 : 0.76, 0.69);
-    const outer = left ? 12 : 1188;
-    paths.push(
-      "M" +
-        [x, y] +
-        " C" +
-        [x + side * 110, y + 18, u - side * 58, v - 54, u, v] +
-        " Q" +
-        [(u + a) / 2, Math.min(v, b) - 94, a, b],
-      "M" +
-        [a, b] +
-        " C" +
-        [outer, b - 28, outer, q - 26, p, q] +
-        " C" +
-        [p - side * 170, q + 48, outer, n - 41, m, n],
-      "M" +
-        [p, q] +
-        " C" +
-        [p - side * 115, q + 76, cx + side * 128, cy - 68, cx, cy],
+    path.setAttribute("d", d);
+    path.setAttribute(
+      "stroke",
+      ["#ec7e73", "#9785ff", "#e88bbb", "#689ef1"][i % 4],
     );
-  }
-  svg.querySelector("path").setAttribute("d", paths.join(" "));
+    path.setAttribute("stroke-dasharray", "3 5");
+    path.setAttribute("fill", "none");
+    path.setAttribute(
+      "opacity",
+      b.getAttribute("aria-pressed") === "true" ? "1" : ".55",
+    );
+    path.setAttribute("stroke-width", "1.6");
+    svg.append(path);
+  });
 }
-const threadObserver = new ResizeObserver(connectCards);
-document
-  .querySelectorAll(".hero,.intro,.scout,.clip")
-  .forEach((el) => threadObserver.observe(el));
-window.addEventListener("load", connectCards);
-connectCards();
+const sizeObserver = new ResizeObserver(wires);
+sizeObserver.observe($(".hero"));
+sizeObserver.observe($("h1 span"));
+document.fonts.ready.then(wires);
+icons.forEach(
+  (b) =>
+    (b.onclick = () => {
+      if (b.matches(".note")) {
+        $("#dream").hidden = false;
+        b.setAttribute("aria-expanded", "true");
+        $("#dream").scrollIntoView();
+        return;
+      }
+      icons.forEach((el) => {
+        if (el.dataset.info) el.setAttribute("aria-pressed", String(el === b));
+      });
+      $("#caption").textContent = b.dataset.info;
+      wires();
+    }),
+);
+$("#dismiss").onclick = () => {
+  $("#dream").hidden = true;
+  $(".note").setAttribute("aria-expanded", "false");
+  $(".note").focus();
+  $(".hero").scrollIntoView();
+};
+const sample = [4, 6, 2],
+  saved = new Set();
+function handoff(switched = false) {
+  const selected = [...saved].map((i) => sample[i]);
+  document
+    .querySelectorAll("[data-step]")
+    .forEach((b, i) => b.setAttribute("aria-pressed", String(saved.has(i))));
+  $("#count").textContent = saved.size + " / 3 saved";
+  $("#answer").textContent = !switched
+    ? "Select a source to save it, then switch agents to see what carries over."
+    : !saved.size
+      ? "No context saved yet. Select a source in Agent A."
+      : [
+          saved.has(0)
+            ? "The editor requests a hold pending a legend fix [1]."
+            : "",
+          saved.has(1) ? "Design reports a missing trail symbol [2]." : "",
+          saved.has(2) ? "West is scheduled for May 21 [3]." : "",
+          !saved.has(2)
+            ? "I don’t have the release schedule."
+            : !saved.has(0) && !saved.has(1)
+              ? "I don’t have evidence of a blocker."
+              : "Check approval before announcing the date.",
+        ]
+          .filter(Boolean)
+          .join(" ");
+  $("#add").disabled = saved.size === 3;
+  $("#add").textContent = saved.size === 3 ? "All saved" : "Save next source";
+  $("#log").textContent = selected.length
+    ? selected
+        .map(
+          (n) =>
+            "[" +
+            (sample.indexOf(n) + 1) +
+            "] " +
+            records[n].source +
+            " · " +
+            records[n].locator,
+        )
+        .join("   /   ")
+    : "Sample workspace  /  no sources saved";
+}
+document.querySelectorAll("[data-step]").forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      if (saved.has(i)) saved.delete(i);
+      else saved.add(i);
+      handoff();
+    }),
+);
+$("#add").onclick = () => {
+  if (saved.size < 3) saved.add(sample.findIndex((_, i) => !saved.has(i)));
+  handoff();
+};
+$("#resume").onclick = () => handoff(true);
+$("#reset").onclick = () => {
+  saved.clear();
+  handoff();
+};
+handoff();
+async function account(path, body) {
+  const r = await fetch(
+    "/account/" + path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {},
+  );
+  if (!r.headers.get("content-type")?.includes("json"))
+    throw Error("Accounts are available on the hosted site.");
+  const data = await r.json();
+  if (!r.ok) throw Error(data.error || "Sign in again to continue.");
+  return data;
+}
+async function profile() {
+  const { user } = await account("me");
+  $("#login").textContent = user ? "my account" : "sign in";
+  $("#guest").hidden = !!user;
+  $("#profile").hidden = !user;
+  const key = user && "noetica.settings." + user.id;
+  const form = $("#paths");
+  paths = key ? JSON.parse(localStorage.getItem(key) || "{}") : {};
+  choose($("#local").getAttribute("aria-pressed") === "true");
+  form.reset();
+  form.onsubmit = null;
+  if (!user) return;
+  for (const name of ["file", "folder"])
+    form.elements[name].value = paths[name] || "";
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    paths = Object.fromEntries(new FormData(form));
+    localStorage.setItem(key, JSON.stringify(paths));
+    choose(true);
+    location.hash = "connect";
+  };
+  $("#greeting").textContent = "Welcome, " + user.name;
+  $("#member").textContent =
+    "Passkey account · Joined " +
+    new Date(user.created * 1000).toLocaleDateString();
+  $("#max").hidden = !!user.requested;
+  $("#receipt").textContent = user.requested
+    ? "Max access requested on " +
+      new Date(user.requested * 1000).toLocaleDateString()
+    : "";
+}
+async function guard(fn) {
+  $("#notice").textContent = "";
+  try {
+    await fn();
+  } catch (e) {
+    $("#notice").textContent =
+      e.name === "NotAllowedError"
+        ? "Passkey request cancelled or timed out."
+        : e.message;
+  }
+}
+async function authenticate(register) {
+  if (!window.PublicKeyCredential?.parseCreationOptionsFromJSON)
+    throw Error(
+      "Use a current browser with passkeys and open this site directly over HTTPS.",
+    );
+  const options = await account("options", {
+    action: register ? "register" : "signin",
+    name: $("#signup").elements.name.value,
+  });
+  const credential = register
+    ? await navigator.credentials.create({
+        publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
+      })
+    : await navigator.credentials.get({
+        publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
+      });
+  await account("verify", credential.toJSON());
+  await profile();
+}
+$("#signup").onsubmit = (e) => {
+  e.preventDefault();
+  guard(() => authenticate(true));
+};
+$("#signin").onclick = () => guard(() => authenticate(false));
+$("#logout").onclick = () =>
+  guard(async () => {
+    await account("logout", {});
+    $("#signup").reset();
+    $("#max").reset();
+    await profile();
+  });
+$("#max").onsubmit = (e) => {
+  e.preventDefault();
+  guard(async () => {
+    await account("max", Object.fromEntries(new FormData(e.target)));
+    await profile();
+  });
+};
+guard(profile);

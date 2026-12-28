@@ -6,11 +6,21 @@ A local MCP connector for building a cited context field across the tools your a
 
 **[Download ZIP](https://github.com/nimelkot/Noetica/archive/refs/heads/main.zip)** · [Connector setup and example prompts](connector/README.md) · [Interactive sample HTML](site/example.html)
 
+## Pick up a project in another agent
+
+[Try the handoff](https://noetica-context.noetica.workers.dev/#handoff) or [set up local memory](connector/README.md#switch-agents-with-local-memory). The local connector can save authorized turns, evidence, decisions and next steps across clients. The public MCP endpoint remains stateless for evidence.
+
+## Hosted accounts
+
+Passkeys require HTTPS. Use `npm ci --prefix web` before building the Worker and apply [the accounts migration](web/accounts.sql) to the DB binding alongside the billing tables. Run `node --test web/accounts.test.mjs` for a synthetic passkey ceremony. D1 holds profile names, public credentials, expiring challenges and sessions, and Max requests with a contact email and organization. Review max_requests privately. There is no automatic approval, email verification or passkey recovery. Keep access to your passkey. The browser holds configuration paths and the separate Pro billing key. Signing out leaves them in browser storage.
+
+[Provider settings](web/providers.example.json) reserve issuers, environment names and callback paths for future Google, Microsoft and company sign-in. These providers still need registrations and callback implementation.
+
 ## Quick start
 
 Use Node 24. Run `npm ci --prefix connector` at the repository root. Launch `node preview.mjs` and visit [Connect MCP](http://127.0.0.1:8792/#connect). Or open site/example.html directly. The local stdio connector runs independently of the website and only needs the connector directory for standard tools.
 
-Run `node --test connector/test.mjs` for the connector suite. Set NOETICA_MODELS=1 to include the local model checks after installing the optional workspace below. Run `node example.mjs` to rebuild the example.
+Run `node --test connector/test.mjs connector/continuity.test.mjs` for the connector suite. Set NOETICA_MODELS=1 to include the local model checks after installing the optional workspace below. Run `node example.mjs` to rebuild the example.
 
 ## Live site and remote MCP
 
