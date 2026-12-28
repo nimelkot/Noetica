@@ -77,7 +77,6 @@ header {
   font-size: 13px;
 }
 .brand {
-  font: 700 21px/1.2 Arial, sans-serif;
   gap: 10px;
   letter-spacing: normal;
   margin-right: 10px;
@@ -492,8 +491,9 @@ mark {
   #caption {
     left: 12px;
   }
-  .brand {
-    font-size: 19px;
+  .wordmark {
+    width: 70px;
+    height: auto;
   }
 }
 #methods {
