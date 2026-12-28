@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Noetica — Context for your agent</title>
     <link rel="icon" href="/mark.svg" />
-    <link rel="stylesheet" href="/style.css?v=field4" />
-    <script src="/app.js?v=field4" defer></script>
+    <link rel="stylesheet" href="/theme.css" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css?v=theme2" />
+    <script src="/app.js?v=theme2" defer></script>
   </head>
   <body>
     <header>
@@ -19,7 +21,14 @@
         <a href="#compare">Compare</a> <a href="#connect">Connect</a
         ><a href="#docs">Docs</a><a href="#pricing">Pricing</a>
       </nav>
-      <a class="github" href="https://github.com/nimelkot/Noetica">GitHub</a>
+      <div class="site-tools">
+        <button
+          id="theme"
+          type="button"
+          aria-label="Switch to dark mode"
+        ></button
+        ><a class="github" href="https://github.com/nimelkot/Noetica">GitHub</a>
+      </div>
     </header>
     <main>
       <section class="hero" aria-label="Interactive field notebook">
@@ -30,7 +39,7 @@
           aria-hidden="true"
         >
           <path
-            d="M143 146 C360 -48 323 218 542 133 M1043 125 C823 -26 864 226 649 148 M112 144 C-100 253 274 187 214 304 S-35 495 166 540 S380 565 381 438 M997 91 C1209 61 1000 345 983 311 S1230 312 1035 517 S887 405 816 510"
+            d=""
             fill="none"
             stroke="#937ba5"
             stroke-dasharray="5 7"
@@ -55,7 +64,7 @@
         <div class="intro">
           <img
             class="scout"
-            src="/scout.svg"
+            src="/scout.svg?v=2"
             alt="Scout, a cat examining the evidence"
           />
           <h1>Noetica</h1>

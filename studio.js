@@ -86,7 +86,16 @@ const modeName = (m) =>
   m.label
     .replace(/\b\w/g, (c) => c.toUpperCase())
     .replace(/\b(?:Dart|Nasa|Dsn|Jpl|Ccf|Api|Json)\b/g, (t) => t.toUpperCase());
-const colors = [
+const lightColors = [
+  "#b8391d",
+  "#6a37aa",
+  "#1765a3",
+  "#90530d",
+  "#aa3368",
+  "#235e9e",
+  "#92276a",
+];
+const darkColors = [
   "#ff9379",
   "#ae95ff",
   "#77baff",
@@ -303,7 +312,11 @@ function render() {
                 '<button class="item" data-mode="' +
                 i +
                 '"><i style="background:' +
-                colors[i] +
+                "light-dark(" +
+                lightColors[i] +
+                "," +
+                darkColors[i] +
+                ")" +
                 '"></i> ' +
                 esc(modeName(m)) +
                 '<span class="right">' +
@@ -314,7 +327,7 @@ function render() {
   if (!view && library.docs.some((d) => d.url && selected.includes(d.group)))
     $("content").insertAdjacentHTML(
       "afterbegin",
-      '<button class="example" id="example">Compare the DART mission reports ↗</button>',
+      '<button class="example" id="example">Compare the DART mission reports</button>',
     );
   $("history").innerHTML =
     historyList
@@ -356,7 +369,7 @@ function detail(id) {
     (r.url
       ? '<a href="' +
         r.url +
-        '" target="_blank" rel="noopener noreferrer">Open original NASA report ↗</a>'
+        '" target="_blank" rel="noopener noreferrer">Open original NASA report</a>'
       : "") +
     (finding?.scores
       ? "<hr><h3>Verified claim</h3><p>" +
@@ -571,7 +584,10 @@ let zoom = 1,
   dy = 0,
   targets = [],
   drag;
+window.addEventListener("themechange", draw);
 function draw() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const colors = dark ? darkColors : lightColors;
   const W = canvas.clientWidth,
     H = canvas.clientHeight,
     d = Math.min(2, devicePixelRatio);
@@ -669,7 +685,7 @@ function draw() {
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.quadraticCurveTo(cx, cy, b.x, b.y);
-      ctx.strokeStyle = "#caa0ff99";
+      ctx.strokeStyle = dark ? "#caa0ff99" : "#632da999";
       ctx.lineWidth = 1.2;
       ctx.stroke();
     }
@@ -683,20 +699,34 @@ function draw() {
         p.x,
         p.y,
       );
-      ctx.strokeStyle = p.r.weight ? "#d2aaffad" : "#9ba9ce47";
+      ctx.strokeStyle = p.r.weight
+        ? dark
+          ? "#d2aaffad"
+          : "#6537a4ad"
+        : dark
+          ? "#9ba9ce47"
+          : "#63587855";
       ctx.stroke();
     }
   for (const p of points.sort((a, b) => !!a.r - !!b.r)) {
     const chosen = p.id === focus || p === anchor;
     const cited = view?.citationIds?.includes(p.id);
     const color = cited
-      ? "#d7baff"
+      ? dark
+        ? "#d7baff"
+        : "#4f1588"
       : p.r?.weight
         ? p.r.sign === "+"
-          ? "#c6a6ff"
-          : "#ff9078"
+          ? dark
+            ? "#c6a6ff"
+            : "#602aa5"
+          : dark
+            ? "#ff9078"
+            : "#b22c14"
         : p.r
-          ? "#b6bcca"
+          ? dark
+            ? "#b6bcca"
+            : "#665a73"
           : p.color;
     ctx.globalAlpha =
       p.r || chosen ? 1 : view?.selected ? 0.33 + 0.65 * p.activation : 0.88;
@@ -725,7 +755,7 @@ function draw() {
       width = ctx.measureText(text).width + 24;
     const left = Math.min(W - width - 5, Math.max(5, x - width / 2)),
       top = y + size * 0.88;
-    ctx.fillStyle = "#0e111aec";
+    ctx.fillStyle = dark ? "#0e111aec" : "#fffdf9f5";
     ctx.strokeStyle = color + "55";
     ctx.lineWidth = 1;
     ctx.beginPath();

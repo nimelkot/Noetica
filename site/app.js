@@ -398,3 +398,66 @@ $("#key").onclick = async () => {
 };
 $("#check").onclick = refresh;
 refresh();
+
+// Keep the thread endpoints inside the illustrated objects as the layout changes.
+function connectCards() {
+  const svg = $(".thread"),
+    bounds = svg.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const at = (selector, x = 0.5, y = 0.5) => {
+    const r = $(selector).getBoundingClientRect();
+    return [
+      ((r.left - bounds.left + x * r.width) * 1200) / bounds.width,
+      ((r.top - bounds.top + y * r.height) * 660) / bounds.height,
+    ];
+  };
+  const paths = [];
+  const mobile = matchMedia("(max-width:700px)").matches;
+  for (const side of [-1, 1]) {
+    const left = side < 0;
+    const [x, y] = at(".scout", left ? 0.28 : 0.68, 0.41);
+    const [a, b] = at(left ? ".paper" : ".ticket");
+    if (mobile) {
+      const edge = left ? 24 : 1176;
+      paths.push(
+        "M" +
+          [x, y] +
+          " C" +
+          [x + side * 180, y + 19, edge, y - 39, edge, y + 67] +
+          " S" +
+          [edge, b, a, b],
+      );
+      continue;
+    }
+    const [u, v] = at(left ? ".mail img" : ".calendar");
+    const [p, q] = at(left ? ".photo" : ".chat");
+    const [m, n] = at(left ? ".table" : ".note");
+    const [cx, cy] = at(".scout", left ? 0.2 : 0.76, 0.69);
+    const outer = left ? 12 : 1188;
+    paths.push(
+      "M" +
+        [x, y] +
+        " C" +
+        [x + side * 110, y + 18, u - side * 58, v - 54, u, v] +
+        " Q" +
+        [(u + a) / 2, Math.min(v, b) - 94, a, b],
+      "M" +
+        [a, b] +
+        " C" +
+        [outer, b - 28, outer, q - 26, p, q] +
+        " C" +
+        [p - side * 170, q + 48, outer, n - 41, m, n],
+      "M" +
+        [p, q] +
+        " C" +
+        [p - side * 115, q + 76, cx + side * 128, cy - 68, cx, cy],
+    );
+  }
+  svg.querySelector("path").setAttribute("d", paths.join(" "));
+}
+const threadObserver = new ResizeObserver(connectCards);
+document
+  .querySelectorAll(".hero,.intro,.scout,.clip")
+  .forEach((el) => threadObserver.observe(el));
+window.addEventListener("load", connectCards);
+connectCards();

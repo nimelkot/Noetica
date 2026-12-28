@@ -38,6 +38,8 @@ const host = "127.0.0.1:" + port,
   token = randomUUID();
 const files = {
   "/": "index.html",
+  "/theme.js": "site/theme.js",
+  "/theme.css": "site/theme.css",
   "/studio.js": "studio.js",
   "/studio.css": "studio.css",
   "/mark.svg": "mark.svg",

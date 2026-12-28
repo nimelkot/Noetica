@@ -947,7 +947,7 @@ details[open] summary:after {
     height: 62px;
   }
   .github,
-  .thread {
+  .thread g {
     display: none;
   }
   .brand {
@@ -1147,5 +1147,135 @@ pre code {
   }
   nav a {
     font-size: 11px;
+  }
+}
+
+.site-tools {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+}
+@media (max-width: 700px) {
+  .site-tools {
+    gap: 0;
+  }
+  nav {
+    gap: 9px;
+  }
+  .wordmark {
+    font-size: 20px;
+  }
+  nav a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  header {
+    padding: 0 2%;
+  }
+  .brand {
+    gap: 2px;
+  }
+  .brand img {
+    width: 20px;
+  }
+  .wordmark {
+    font-size: 18px;
+  }
+  nav {
+    gap: 7px;
+  }
+  nav a {
+    font-size: 11px;
+  }
+  #theme {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (max-width: 335px) {
+  .brand img {
+    display: none;
+  }
+}
+:root[data-theme="dark"] {
+  body {
+    background: #17141f;
+    color: #f6efff;
+  }
+  header,
+  footer {
+    background: #1e1928f7;
+    border-color: #41394f;
+  }
+  .hero {
+    background-color: #191521;
+    background-image:
+      radial-gradient(#a594bc34 0.9px, transparent 1px),
+      radial-gradient(ellipse at 50% 40%, #372846 8%, transparent 65%),
+      linear-gradient(130deg, #35274377, transparent 45%, #482a254a);
+  }
+  p,
+  .intro p,
+  .method,
+  #ranking,
+  #coverage,
+  .comparison label {
+    color: #d2c8de;
+  }
+  .trade b,
+  .mail strong {
+    color: #f9efff;
+  }
+  .mail img,
+  .scout,
+  .stamp {
+    filter: drop-shadow(0 0 1px #ffefd4);
+  }
+  .thread g {
+    stroke: #c3a2eb;
+  }
+  .btn,
+  blockquote,
+  #tree,
+  #field,
+  .tabs button[aria-pressed="true"] {
+    color: #241c2e;
+  }
+  .ghost {
+    background: #ece1ff;
+  }
+  .panel,
+  article,
+  dialog {
+    background: #24202e;
+    border-color: #524862;
+    box-shadow: 3px 4px #100b17;
+  }
+  article + article {
+    background: #30253f;
+  }
+  .questions button {
+    border-color: #78698f;
+  }
+  .questions button[aria-pressed="true"] {
+    background: #d4bdff;
+    color: #231a32;
+  }
+  main > section,
+  details,
+  .trade {
+    border-color: #524862;
+  }
+  .line,
+  #key,
+  #check,
+  #refs button,
+  #finding button,
+  small:not(.clip small) {
+    color: #d4baff;
+  }
+  pre {
+    background: #17131f;
   }
 }

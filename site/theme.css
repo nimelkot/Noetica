@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+.wordmark {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: inherit;
+}
+#theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: inherit;
+  width: 36px;
+  height: 36px;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  background: none;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  margin: 0;
+}
+#theme:hover,
+#theme:focus-visible {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (max-width: 700px) {
+  .wordmark {
+    font-size: 22px;
+  }
+  #theme {
+    width: 31px;
+    height: 31px;
+  }
+}
+@media (max-width: 380px) {
+  .wordmark {
+    font-size: 19px;
+  }
+}
