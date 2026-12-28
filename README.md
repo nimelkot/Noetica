@@ -1,10 +1,51 @@
+<img src="mark.svg" width="54" alt="Noetica">
+
 # Noetica
 
-Explore how evidence for a claim changes as new records arrive. Noetica implements a local pilot of Contextual Concept Fields. A query produces a temporary set of claims, the observations behind them, and separate support and contradiction scores.
+Ask a question across local documents. Follow the answer back to a highlighted passage, inspect competing evidence, and see how a change of sources alters the semantic field.
 
-## Try it in a minute
+## Run the document workspace
 
-Download [the source zip](https://github.com/nimelkot/Noetica/archive/refs/heads/main.zip), extract it and open **index.html**. Keep the JavaScript files beside it. The explorer works offline.
+Use Node 24 and npm. The first setup downloads four quantized models (about 285 MB plus tokenizers). The model files are verified against SHA-256 checksums before use.
+
+```sh
+npm ci --ignore-scripts
+npm run models
+npm test
+npm start
+```
+
+Open [127.0.0.1:8792](http://127.0.0.1:8792). Drop in PDF, TXT or Markdown files, or preload them with `node studio.mjs "report.pdf" "minutes.txt"`. The server must be running for inference. After setup, document processing and model inference work offline.
+
+For a quick reproducible conflict, import two separate text files containing “The bridge is open to traffic.” and “The bridge is not open to traffic.” Ask **Is the bridge open to traffic?** The result is disputed. Deselect the first file and ask again to see the refutation. Automated tests cover this case.
+
+## Read the field
+
+The N mark shows two paths meeting at one observation. In the workspace each dot represents a passage. Drag to pan and use the wheel to zoom. Click a label for its nearest passages, or select a dot to inspect its text, page, normalized character offset and source digest.
+
+The field groups normalized embeddings by spherical clustering. Distance from a cluster center encodes similarity rank within that cluster. Angles and the relative positions of clusters are for layout. Contours are visual guides. The percentage is the highest hybrid retrieval score in that cluster. Queries change point emphasis, cluster size and the paths from the proposed answer to retrieved evidence. Those paths represent co-retrieval, not logical entailment.
+
+## From question to evidence
+
+1. PDF.js extracts text by page. A sentence filter skips some tables, formulas, very short fragments and long spans. Scanned images need OCR first.
+2. MiniLM embeds passages and the question. Cosine similarity and weighted lexical overlap produce a shortlist of 32. An MS MARCO cross-encoder reranks question–passage pairs.
+3. DistilBERT extracts candidate spans from up to five relevant passages. The engine checks that the span occurs in the passage and preserves common numeric qualifiers. Simple English templates turn the question and answer into a hypothesis.
+4. A separate DeBERTa model checks that hypothesis against up to ten original passages. Low relevance and uncertain judgments contribute zero. The scoring kernel caps votes per file digest and reports support and contradiction separately. Select **Verification details** to check the exact hypothesis. Select a passage to see all three model scores.
+5. **Export** saves the query, retrieved text, checks and ranking inputs as JSON. Treat that file as sensitive when working with private material.
+
+The verifier is independent of the extraction model. It can score the same passage used to propose the answer. Independent corroboration depends on the documents. Different files can still share a source. The studio groups identical files and cannot establish independence across edited copies.
+
+## Limits
+
+This is an English-language local research workspace for one trusted user. Anyone with access to the local endpoint can see the active library. Keep it on loopback. The server holds uploaded documents in memory until removed or stopped. Query history is tab-local. Document limits are 15 MB, 100 PDF pages, 1,200 readable passages per file and 2,500 per session.
+
+Short factual questions work best. Broad summaries, multi-part questions, ambiguous negation and unusual syntax can produce poor hypotheses. Inspect the quotation before relying on a result. Relevance cutoffs are pilot heuristics. This is extractive QA with learned retrieval and NLI, without generative synthesis or automatic ingestion of model predictions as permanent facts. The versioned structured ledger below is a separate application.
+
+Model artifacts come from the Xenova repositories for [MiniLM](https://huggingface.co/Xenova/all-MiniLM-L6-v2), [MS MARCO](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2), [DistilBERT](https://huggingface.co/Xenova/distilbert-base-cased-distilled-squad) and [DeBERTa](https://huggingface.co/Xenova/nli-deberta-v3-small). Review their individual terms before redistribution.
+
+## Offline ledger demo
+
+Download [the source zip](https://github.com/nimelkot/Noetica/archive/refs/heads/main.zip), extract it and open **ledger.html**. Keep the JavaScript files beside it. The explorer works offline.
 
 * **SQLite checks** opens a capture from six real queries against an in-memory SQLite 3.54.1 database in Node v24.22.3. Expand a result for its SQL and actual output. JSON extraction, FTS5, RTree and median worked. Soundex and REGEXP were unavailable on this connection. These results describe one build and its loaded extensions. Run `node probe.js` and reload to replace the capture with your machine's results.
 * **Practice replay** uses fictional records. Click First log → Conflict → Correction. The date of practice stays fixed. A copied digest does not count twice. The corrected log retracts both the original and its copy. Change Known at to replay the earlier disagreement.
@@ -59,6 +100,6 @@ Use UTC timestamps such as 2026-06-10T14:00:00Z. Validity includes from and excl
 
 The golden test uses the paper's supplied strengths and relevance values and reproduces 0.7695 support and 0.7047 contradiction. The explorer computes its own relevance and uses strength 1 for explicit signs. Scores are indices, not calibrated probabilities. Search is topical. Check the exact tuple displayed before using a result.
 
-## Scope
+## Ledger scope
 
-This is a small-corpus research pilot. Use canonical names and put scope or units in the literal. No free-form semantic extraction, independent language-model verification, learned identity resolution or inference across claims is performed. Synchronous scans rebuild modes on demand. The local service uses one tenant and fixed roles. It lacks dynamic policy revocation, production rate limits, background indexing, and held-out accuracy or scalability evaluation. Keep it on loopback. No private documents or runtime database are needed to reproduce the examples.
+This is a small-corpus research pilot. Use canonical names and put scope or units in the literal. The ledger accepts explicit structured assertions. It does not consume predictions from the document workspace. Synchronous scans rebuild modes on demand. The local service uses one tenant and fixed roles. It lacks dynamic policy revocation, production rate limits, background indexing, and held-out accuracy or scalability evaluation. Keep it on loopback. No private documents or runtime database are needed to reproduce the examples.

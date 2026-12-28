@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Noetica · Evidence explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f6f0;
+      color: #172e2b;
+      font: 15px/1.55 system-ui;
+    }
+    main,
+    header {
+      width: min(1100px, 92%);
+      margin: auto;
+    }
+    header,
+    nav,
+    .row,
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid #cdd5cc;
+      justify-content: space-between;
+    }
+    strong {
+      font: bold 25px Georgia;
+      letter-spacing: -1px;
+    }
+    small,
+    label,
+    b {
+      font: 600 11px/1.6 monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+    small,
+    label {
+      color: #506961;
+    }
+    h1 {
+      font: normal clamp(34px, 5vw, 56px) / 1.1 Georgia;
+      letter-spacing: -1.5px;
+      margin: 32px 0 12px;
+    }
+    p {
+      margin: 7px 0 20px;
+      color: #53675e;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      padding: 10px 14px;
+      border: 1px solid #cad3ca;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+      max-width: 100%;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #168169;
+    }
+    button.on,
+    button.primary {
+      background: #113e36;
+      color: white;
+    }
+    form {
+      margin: 20px 0;
+    }
+    input[name="query"] {
+      flex: 1;
+      min-width: 160px;
+      font-size: 18px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      margin: 18px 0;
+    }
+    article,
+    aside,
+    details.add {
+      background: white;
+      border: 1px solid #d6dcd4;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    aside {
+      background: #e5eee7;
+      align-self: start;
+    }
+    summary {
+      justify-content: space-between;
+    }
+    summary:after {
+      content: "+";
+    }
+    details[open] > summary:after {
+      content: "−";
+    }
+    summary span {
+      flex: 1;
+      font-weight: 600;
+    }
+    b {
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: #ecece6;
+    }
+    .supported {
+      background: #d9f1e4;
+      color: #136649;
+    }
+    .refuted {
+      background: #ffe2dc;
+      color: #a23d2a;
+    }
+    .disputed {
+      background: #faedc1;
+      color: #84500e;
+    }
+    .bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 16px 0;
+    }
+    i {
+      display: block;
+      background: #eaf0eb;
+      border-radius: 4px;
+      height: 6px;
+      margin-top: 6px;
+    }
+    em {
+      display: block;
+      background: #24886a;
+      height: 100%;
+      border-radius: 4px;
+    }
+    .neg em {
+      background: #d36b50;
+    }
+    pre,
+    code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.6 monospace;
+    }
+    pre {
+      background: #f5f6f2;
+      padding: 12px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #d6dcd4;
+    }
+    textarea {
+      width: 100%;
+    }
+    #result {
+      min-width: 0;
+    }
+    label input {
+      display: block;
+      letter-spacing: 0;
+      font: 14px system-ui;
+    }
+    nav {
+      gap: 5px;
+    }
+    nav button {
+      font-size: 13px;
+    }
+    article {
+      overflow-wrap: anywhere;
+    }
+    footer {
+      margin: 24px 0;
+    }
+    @media (max-width: 760px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      article {
+        padding: 13px;
+      }
+      small {
+        letter-spacing: 0.5px;
+      }
+    }
+  </style>
+  <header>
+    <strong>◉ &nbsp;Noetica</strong>
+    <nav>
+      <button id="runtime">SQLite checks</button
+      ><button id="practice">Practice replay</button
+      ><button id="custom">My evidence</button>
+    </nav>
+  </header>
+  <main>
+    <h1 id="heading"></h1>
+    <p id="intro"></p>
+    <form id="search">
+      <div class="row">
+        <input aria-label="Search evidence" required name="query" /><button
+          class="primary"
+        >
+          Explore →
+        </button>
+      </div>
+      <div class="row" style="margin-top: 16px">
+        <label
+          >Valid at · UTC<input
+            required
+            type="datetime-local"
+            name="valid"
+            step="1" /></label
+        ><label
+          >Known at · UTC<input
+            required
+            type="datetime-local"
+            name="known"
+            step="1"
+        /></label>
+        <div id="presets" class="row"></div>
+      </div>
+    </form>
+    <details class="add" id="editor" hidden>
+      <summary>Add evidence</summary>
+      <form id="add">
+        <p>
+          One assertion per line. Use + for support, - for contradiction or 0
+          for neutral. Reuse a lineage for copies. Entries stay in this tab
+          until reload.
+        </p>
+        <textarea required rows="3" aria-label="Assertions">
+Atlas | passed | smoke tests | +</textarea
+        >
+        <div class="row">
+          <label>Source<input required name="source" value="Build log" /></label
+          ><label>Lineage<input required name="group" value="CI" /></label
+          ><label
+            >Quality<input
+              type="number"
+              name="quality"
+              min="0"
+              max="1"
+              step=".01"
+              required
+              value=".9" /></label
+          ><label
+            >Replaces IDs<input name="replace" placeholder="M1,M2" /></label
+          ><button>Record now</button>
+        </div>
+      </form>
+    </details>
+    <small id="stats"></small>
+    <section>
+      <div id="result" aria-live="polite"></div>
+      <aside>
+        <small>How to read a claim</small>
+        <p>
+          Each side gets one vote per lineage, using its strongest weighted
+          observation. Expand a claim to see which sources counted.
+        </p>
+        <hr />
+        <p>
+          One side must reach 0.55. If the other reaches 0.35, the claim is
+          disputed. Scores are evidence indices, not probabilities.
+        </p>
+        <button id="download">Export trace ↓</button>
+      </aside>
+    </section>
+    <footer><small>Noetica / local evidence explorer · v1</small></footer>
+  </main>
+  <script src="field.js"></script>
+  <script src="capture.js"></script>
+  <script src="explorer.js"></script>
+</html>
