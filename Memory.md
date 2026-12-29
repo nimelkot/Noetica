@@ -2,6 +2,18 @@
 
 [Help center](README.md) · [Open Test](https://trynoetica.ai/workspace#test)
 
+## Switch assistants with MCP
+
+Connect both assistants to the same Noetica account, allow workspace memory during authorization and enable both under conversation sharing in [Test](https://trynoetica.ai/workspace#test). Refresh the connector’s tools if they are missing.
+
+1. In the current chat, say **“Hand this off with Noetica.”** Wait for confirmation.
+2. In the next assistant, say **“Pick up my Noetica handoff.”** To choose a particular project, include its name.
+3. To withdraw a checkpoint, say **“Cancel the Noetica handoff for [project].”** This leaves saved conversation history in place.
+
+No destination selection, pasted transcript or extension is required. The checkpoint contains a summary and next step. It can include decisions, open questions and references. Review critical details against their sources. Each new handoff replaces that project’s previous checkpoint. Pickup can be repeated for seven days.
+
+All assistants enabled for conversation sharing can access the checkpoint. Hosted checkpoints are encrypted. Saving sharing permissions again or clearing conversations removes them. Local MCP clients with memory enabled can also share checkpoints through the same local folder. Those stay separate from hosted memory and are readable by anyone with access to the folder.
+
 ## Workspace sharing
 
 Choose the assistants allowed to access conversation memory and save permissions. Selected assistants can read and add to all shared projects. Source connections have their own permissions.
