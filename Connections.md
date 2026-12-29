@@ -19,7 +19,7 @@ Search for a service, choose it, give the account a recognizable label and follo
 ### Access controls
 
 - Select a connected tile to change its label, search access, memory and allowed assistants. Review permissions on every account separately.
-- Search memory retains search information and record fingerprints. Reopening a query can return changed records.
+- Search memory retains encrypted search details including project tags, extracted concepts and record fingerprints. Turning memory off removes that account’s saved search history. Reopening a query can return changed records.
 - Pausing an account stops new searches through it. Disconnect to remove its saved credential and revoke access at the provider if needed. Previously shared conversations have separate deletion controls.
 - Keep tokens in the credential form. Never paste them into a chat, issue or screenshot.
 

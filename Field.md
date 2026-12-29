@@ -2,7 +2,14 @@
 
 [Help center](README.md) · [Open Field](https://trynoetica.ai/workspace#field)
 
-**All** brings together the latest workspace project’s recent turns, the last connected search in this tab and recent saved searches for enabled accounts. Switch to Conversation, Results or History to isolate one layer. This view covers the evidence loaded by the workspace. Standalone extension history stays in the browser profile.
+**All** combines all retained workspace turns and projects, enabled accounts, saved searches and the last live results in this tab. Field loads pages until it reaches the end, then checks for changes every six seconds while open. Standalone Chrome and local connector histories stay on your device.
+
+## Filter the field
+
+- **Source** selects a chatbot or one connected account. Use distinct account labels in Settings.
+- **Project** selects a saved project. To connect a new search to it, type the same project name in Test or supply it in a connected search. Older searches without a tag appear under Unassigned.
+- **From** and **Through** include the selected dates in your local time. These dates reflect workspace activity, which can differ from a document’s publication date.
+- Use **Reset** to clear all three filters together. Conversations, Sources and History show individual layers.
 
 ## Read a path
 
@@ -15,4 +22,4 @@ Search the node list, select a node and follow a connected item. Drag the map to
 
 ## Get more evidence
 
-Run a search in [Test](https://trynoetica.ai/workspace#test), then choose **Explore these results in Field**. Check the locator and open the original when available. History holds record fingerprints. Rerun a saved search for current excerpts. When sources disagree, check dates, scope and authority before accepting a conclusion.
+Choose an account node and search directly from its detail panel. Add an optional project name to connect the result to your conversations. You can also run a search in [Test](https://trynoetica.ai/workspace#test), then choose **Explore these results in Field**. Check the locator and open the original when available. For accounts with memory enabled, new saved searches keep encrypted queries, project tags, record fingerprints and extracted terms. Older saved searches may have only fingerprints. Unsearched documents in your accounts are not automatically imported. Rerun a saved search for current excerpts. When sources disagree, check dates, scope and authority before accepting a conclusion.
