@@ -1,9 +1,0 @@
-{
-  "name": "noetica-web",
-  "type": "module",
-  "private": true,
-  "dependencies": {
-    "@simplewebauthn/server": "13.3.3",
-    "jose": "6.3.1"
-  }
-}

@@ -1,7 +1,0 @@
-{
-  "name": "noetica",
-  "main": "worker.mjs",
-  "compatibility_date": "2025-11-25",
-  "assets": { "directory": "./site" },
-  "observability": { "enabled": false },
-}
