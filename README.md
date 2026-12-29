@@ -13,6 +13,10 @@ Noetica helps AI assistants trace claims back to evidence. This repository conta
 | Resolve access, subscription and capture problems | [Troubleshooting](Support.md) |
 | Check the source notes from the website demonstration | [Recorded example](History.md) |
 
+## Ask Noetica for help
+
+Ask your assistant to use **noetica_docs** to browse the guides, explain a feature or troubleshoot setup. Try “How do I carry context from ChatGPT to Claude using the Chrome extension?” See [Chrome extension](Chrome.md) and the [MCP tool guide](Tools.md). Refresh the connector tools if the new guide is missing.
+
 ## Try a first question
 
 Choose a project you have permission to search. Ask your assistant “Which launch date is confirmed for this project? Separate proposals from approvals. Cite the original messages and tell me what is still uncertain.”
